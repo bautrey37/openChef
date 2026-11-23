@@ -4,11 +4,13 @@ import { fakeServer, json } from './test/fakeServer'
 
 describe('api', () => {
   it('joins the server address and path, ignoring a trailing slash', async () => {
-    const fetch = fakeServer({ 'POST /api/session': () => json({ token: 't', expires_at: 'x' }, 201) })
+    const fetch = fakeServer({
+      'POST /api/session/tailscale': () => json({ token: 't', expires_at: 'x' }, 201),
+    })
 
-    await login('https://kitchen.example.ts.net/', 'me@example.com', 'pw')
+    await login('https://kitchen.example.ts.net/')
 
-    expect(fetch.mock.calls[0][0]).toBe('https://kitchen.example.ts.net/api/session')
+    expect(fetch.mock.calls[0][0]).toBe('https://kitchen.example.ts.net/api/session/tailscale')
   })
 
   it('sends the token as a bearer header', async () => {
@@ -27,8 +29,10 @@ describe('api', () => {
     expect(tooLong).toBeInstanceOf(ApiError)
     expect(tooLong).toMatchObject({ status: 422, fieldErrors: { text: ['is too long'] } })
 
-    fakeServer({ 'POST /api/session': () => json({ errors: { detail: 'Unauthorized' } }, 401) })
-    const denied = await login('', 'me@example.com', 'wrong').catch((e) => e)
+    fakeServer({
+      'POST /api/session/tailscale': () => json({ errors: { detail: 'Unauthorized' } }, 401),
+    })
+    const denied = await login('').catch((e) => e)
     expect(denied).toMatchObject({ status: 401, fieldErrors: {} })
   })
 })

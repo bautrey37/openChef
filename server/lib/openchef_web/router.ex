@@ -15,7 +15,7 @@ defmodule OpenChefWeb.Router do
   scope "/api", OpenChefWeb do
     pipe_through :api
 
-    post "/session", SessionController, :create
+    post "/session/tailscale", SessionController, :create
   end
 
   scope "/api", OpenChefWeb do

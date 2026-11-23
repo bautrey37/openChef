@@ -24,6 +24,9 @@ config :openchef, OpenChefWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
 if config_env() == :prod do
+  config :openchef,
+    trust_tailscale_identity: System.get_env("TRUST_TAILSCALE_IDENTITY") in ~w(true 1)
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """

@@ -40,7 +40,7 @@ cd openchef
 docker compose -f compose.dev.yaml up -d
 cd server
 mix setup
-mix run -e 'OpenChef.Accounts.register_user(%{email: "you@example.com", password: "a long password"})'
+mix run -e 'OpenChef.Accounts.register_user(%{email: "dev@openchef.local"})'
 mix phx.server
 ```
 
@@ -52,11 +52,15 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:5173>, leave the server address empty, and log in.
+Open <http://localhost:5173>, leave the server address empty, and log in. The dev server logs you in as `dev@openchef.local`, standing in for Tailscale.
+
+## Login
+
+There are no passwords. The server runs behind `tailscale serve`, which tells it the Tailscale login of whoever is calling, and only logins added as users get in. Add one with `OpenChef.Accounts.register_user(%{email: "<tailscale login>"})`.
 
 ## Phone app
 
-CI builds a debug APK on every push: open a run under **Actions** and download `openchef-debug-apk`. At login, enter your server's full `https://` address. Android blocks plain HTTP.
+CI builds a debug APK on every push: open a run under **Actions** and download `openchef-debug-apk`. The phone needs Tailscale on, logged in as a user the server knows. At login, enter your server's full `https://` address. Android blocks plain HTTP.
 
 ## License
 

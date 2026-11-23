@@ -21,6 +21,15 @@ defmodule OpenChefWeb.UserAuth do
     end
   end
 
+  def tailscale_login(conn) do
+    with true <- Application.get_env(:openchef, :trust_tailscale_identity, false),
+         [login] <- get_req_header(conn, "tailscale-user-login") do
+      login
+    else
+      _ -> nil
+    end
+  end
+
   def bearer_token(conn) do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token] -> token

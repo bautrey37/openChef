@@ -3,26 +3,30 @@ defmodule OpenChefWeb.SessionControllerTest do
 
   import OpenChef.AccountsFixtures
 
-  describe "POST /api/session" do
-    test "returns a token for the right password", %{conn: conn} do
+  describe "POST /api/session/tailscale" do
+    test "returns a token for a known Tailscale login", %{conn: conn} do
       user = user_fixture()
 
       conn =
-        post(conn, ~p"/api/session", %{email: user.email, password: valid_user_password()})
+        conn
+        |> put_req_header("tailscale-user-login", user.email)
+        |> post(~p"/api/session/tailscale")
 
       assert %{"token" => token, "expires_at" => _} = json_response(conn, 201)
       assert OpenChef.Accounts.get_user_by_api_token(token).id == user.id
     end
 
-    test "returns 401 for a wrong password", %{conn: conn} do
-      user = user_fixture()
-      conn = post(conn, ~p"/api/session", %{email: user.email, password: "wrong password!"})
+    test "returns 401 for an unknown login", %{conn: conn} do
+      conn =
+        conn
+        |> put_req_header("tailscale-user-login", "stranger@github")
+        |> post(~p"/api/session/tailscale")
 
       assert json_response(conn, 401)
     end
 
-    test "returns 400 when fields are missing", %{conn: conn} do
-      assert conn |> post(~p"/api/session", %{email: "a@b.c"}) |> json_response(400)
+    test "returns 401 without the header", %{conn: conn} do
+      assert conn |> post(~p"/api/session/tailscale") |> json_response(401)
     end
   end
 

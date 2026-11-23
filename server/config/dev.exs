@@ -27,6 +27,8 @@ config :openchef, OpenChefWeb.Endpoint,
   secret_key_base: String.duplicate("openchef-dev-", 5),
   watchers: []
 
+config :openchef, trust_tailscale_identity: true
+
 # ## SSL Support
 #
 # In order to use HTTPS in development, a self-signed

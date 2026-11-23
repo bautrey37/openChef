@@ -37,8 +37,8 @@ async function request<T>(server: string, path: string, options: RequestOptions 
   return (response.status === 204 ? undefined : await response.json()) as T
 }
 
-export const login = (server: string, email: string, password: string) =>
-  request<TokenResponse>(server, '/session', { method: 'POST', body: { email, password } })
+export const login = (server: string) =>
+  request<TokenResponse>(server, '/session/tailscale', { method: 'POST' })
 
 export const refresh = ({ server, token }: Connection) =>
   request<TokenResponse>(server, '/session/refresh', { method: 'POST', token })

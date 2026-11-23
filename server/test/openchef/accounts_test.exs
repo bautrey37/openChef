@@ -7,22 +7,18 @@ defmodule OpenChef.AccountsTest do
   alias OpenChef.Accounts.User
 
   describe "register_user/1" do
-    test "creates a user in a new household with a hashed password" do
+    test "creates a user in a new household" do
       {:ok, user} = Accounts.register_user(valid_user_attributes())
 
       assert user.household_id
-      assert user.hashed_password =~ "$argon2id$"
-      assert is_nil(user.password)
     end
 
-    test "rejects a short password and a malformed email without creating a household" do
+    test "rejects a malformed email without creating a household" do
       households_before = Repo.aggregate(OpenChef.Accounts.Household, :count)
 
-      {:error, changeset} = Accounts.register_user(%{email: "not an email", password: "short"})
+      {:error, changeset} = Accounts.register_user(%{email: "not an email"})
 
-      assert %{email: ["must have the @ sign and no spaces"], password: [_]} =
-               errors_on(changeset)
-
+      assert %{email: ["must have the @ sign and no spaces"]} = errors_on(changeset)
       assert Repo.aggregate(OpenChef.Accounts.Household, :count) == households_before
     end
 
@@ -36,15 +32,12 @@ defmodule OpenChef.AccountsTest do
     end
   end
 
-  describe "get_user_by_email_and_password/2" do
-    test "returns the user only for the right password" do
+  describe "get_user_by_email/1" do
+    test "finds the user regardless of case" do
       %{id: id} = user = user_fixture()
 
-      assert %User{id: ^id} =
-               Accounts.get_user_by_email_and_password(user.email, valid_user_password())
-
-      refute Accounts.get_user_by_email_and_password(user.email, "wrong password!")
-      refute Accounts.get_user_by_email_and_password("nobody@example.com", valid_user_password())
+      assert %User{id: ^id} = Accounts.get_user_by_email(String.upcase(user.email))
+      refute Accounts.get_user_by_email("nobody@example.com")
     end
   end
 

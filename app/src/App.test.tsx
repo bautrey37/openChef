@@ -26,13 +26,11 @@ describe('logging in', () => {
   async function logIn(server = '') {
     const user = userEvent.setup()
     if (server) await user.type(await screen.findByLabelText('Server address'), server)
-    await user.type(await screen.findByLabelText('Email'), 'me@example.com')
-    await user.type(screen.getByLabelText('Password'), 'a long password')
-    await user.click(screen.getByRole('button', { name: 'Log in' }))
+    await user.click(await screen.findByRole('button', { name: 'Log in' }))
   }
 
   it('shows the pantry and stores the token', async () => {
-    fakeServer({ 'POST /api/session': () => token('t1', 201), 'GET /api/pantry': () => pantry('rice') })
+    fakeServer({ 'POST /api/session/tailscale': () => token('t1', 201), 'GET /api/pantry': () => pantry('rice') })
     render(<App requireServer={false} />)
 
     await logIn()
@@ -41,13 +39,13 @@ describe('logging in', () => {
     expect(stored.get('token')).toBe('t1')
   })
 
-  it('shows an error for a wrong password', async () => {
-    fakeServer({ 'POST /api/session': () => json({ errors: { detail: 'Unauthorized' } }, 401) })
+  it('shows an error for an unknown Tailscale login', async () => {
+    fakeServer({ 'POST /api/session/tailscale': () => json({ errors: { detail: 'Unauthorized' } }, 401) })
     render(<App requireServer={false} />)
 
     await logIn()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password.')
+    expect(await screen.findByRole('alert')).toHaveTextContent("doesn't know your Tailscale login")
   })
 
   it('needs a full server address in the phone app', async () => {
@@ -62,7 +60,7 @@ describe('logging in', () => {
 
   it('remembers the server address', async () => {
     const fetch = fakeServer({
-      'POST /api/session': () => token('t1', 201),
+      'POST /api/session/tailscale': () => token('t1', 201),
       'GET /api/pantry': () => pantry(''),
     })
     render(<App requireServer />)
@@ -71,7 +69,7 @@ describe('logging in', () => {
 
     await screen.findByLabelText('Pantry text')
     expect(stored.get('server')).toBe('https://kitchen.example.ts.net')
-    expect(fetch.mock.calls[0][0]).toBe('https://kitchen.example.ts.net/api/session')
+    expect(fetch.mock.calls[0][0]).toBe('https://kitchen.example.ts.net/api/session/tailscale')
   })
 })
 

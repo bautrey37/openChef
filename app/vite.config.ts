@@ -6,7 +6,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:4000',
+      '/api': {
+        target: 'http://localhost:4000',
+        headers: { 'Tailscale-User-Login': 'dev@openchef.local' },
+      },
     },
   },
   test: {

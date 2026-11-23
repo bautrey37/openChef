@@ -6,22 +6,18 @@ defmodule OpenChefWeb.SessionController do
 
   action_fallback OpenChefWeb.FallbackController
 
-  def create(conn, %{"email" => email, "password" => password})
-      when is_binary(email) and is_binary(password) do
-    case Accounts.get_user_by_email_and_password(email, password) do
-      %Accounts.User{} = user ->
-        {token, expires_at} = Accounts.create_api_token(user)
+  def create(conn, _params) do
+    with login when is_binary(login) <- UserAuth.tailscale_login(conn),
+         %Accounts.User{} = user <- Accounts.get_user_by_email(login) do
+      {token, expires_at} = Accounts.create_api_token(user)
 
-        conn
-        |> put_status(:created)
-        |> render(:token, token: token, expires_at: expires_at)
-
-      nil ->
-        {:error, :unauthorized}
+      conn
+      |> put_status(:created)
+      |> render(:token, token: token, expires_at: expires_at)
+    else
+      _ -> {:error, :unauthorized}
     end
   end
-
-  def create(_conn, _params), do: {:error, :bad_request}
 
   def refresh(conn, _params) do
     with {:ok, {token, expires_at}} <- Accounts.refresh_api_token(UserAuth.bearer_token(conn)) do

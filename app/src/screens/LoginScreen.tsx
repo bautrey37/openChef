@@ -20,14 +20,12 @@ function loginErrorMessage(error: unknown) {
   if (!(error instanceof ApiError)) {
     return "Can't reach the server. Check the address and that Tailscale is on."
   }
-  if (error.status === 400 || error.status === 401) return 'Wrong email or password.'
+  if (error.status === 401) return "This server doesn't know your Tailscale login."
   return `The server had a problem (${error.status}). Try again.`
 }
 
 export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props) {
   const [server, setServer] = useState(initialServer)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const id = useId()
@@ -44,7 +42,7 @@ export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props)
     setError(null)
     setSubmitting(true)
     try {
-      const { token } = await login(address, email.trim(), password)
+      const { token } = await login(address)
       onLoggedIn({ server: address, token })
     } catch (caught) {
       setError(loginErrorMessage(caught))
@@ -75,27 +73,7 @@ export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props)
               : 'Leave empty when OpenChef serves this page.'}
           </p>
         </div>
-        <div className="field">
-          <label htmlFor={`${id}-email`}>Email</label>
-          <input
-            id={`${id}-email`}
-            type="email"
-            autoComplete="username"
-            autoCapitalize="off"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor={`${id}-password`}>Password</label>
-          <input
-            id={`${id}-password`}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </div>
+        <p className="hint">You log in with the Tailscale account this device uses.</p>
         {error && (
           <p role="alert" className="error">
             {error}

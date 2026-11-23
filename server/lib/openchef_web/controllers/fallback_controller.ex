@@ -14,11 +14,4 @@ defmodule OpenChefWeb.FallbackController do
     |> put_view(json: OpenChefWeb.ErrorJSON)
     |> render(:"401")
   end
-
-  def call(conn, {:error, :bad_request}) do
-    conn
-    |> put_status(:bad_request)
-    |> put_view(json: OpenChefWeb.ErrorJSON)
-    |> render(:"400")
-  end
 end

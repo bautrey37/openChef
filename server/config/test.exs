@@ -27,7 +27,7 @@ config :openchef, OpenChef.Mailer, adapter: Swoosh.Adapters.Test
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 
-config :argon2_elixir, t_cost: 1, m_cost: 8
+config :openchef, trust_tailscale_identity: true
 
 # Print only warnings and errors during test
 config :logger, level: :warning
