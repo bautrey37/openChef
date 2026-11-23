@@ -1,0 +1,68 @@
+<div align="center">
+
+# OpenChef
+
+**A self-hosted kitchen app that cooks from what you already have.**
+
+Keep your pantry as plain text, get recipes built from it,<br>
+and cook with the recipe pinned on your phone.
+
+[![CI](https://github.com/bautrey37/openchef/actions/workflows/ci.yml/badge.svg)](https://github.com/bautrey37/openchef/actions/workflows/ci.yml)
+
+</div>
+
+> [!NOTE]
+> OpenChef is early. Version 0.1 is in progress.
+
+## Why OpenChef
+
+Self-hosted recipe apps and pantry apps each cover part of cooking at home. OpenChef links them: it keeps a short pantry, knows your allergies and diet, and asks an AI for recipes that use what you have, starting with what needs using up.
+
+It runs on your own server and your phone reaches it over Tailscale, so nothing is open to the internet. The only outside call is the recipe request to the AI.
+
+## Features in v0.1
+
+- **Pantry:** one plain-text block in three parts: staples, use up, and swaps. No amounts or expiry dates to keep up to date.
+- **Settings:** allergies, diet, dislikes, household size and equipment. Allergies are blocked in code, not just asked of the AI.
+- **Recipes:** "What can I cook?" gives three one-line ideas, then the full recipe for the one you pick. Servings are adjustable.
+- **Cook view:** the recipe stays pinned on screen and you tick off steps as you go.
+- **Cooked:** the AI suggests pantry edits and you confirm them.
+
+Later: substitutes from what is in stock, barcode scanning, a shopping list, and a browser version.
+
+## Quick start
+
+For development. You need Docker and the versions in `.tool-versions`.
+
+```bash
+git clone https://github.com/bautrey37/openchef
+cd openchef
+docker compose -f compose.dev.yaml up -d
+cd server
+mix setup
+mix run -e 'OpenChef.Accounts.register_user(%{email: "you@example.com", password: "a long password"})'
+mix phx.server
+```
+
+In a second terminal:
+
+```bash
+cd app
+pnpm install
+pnpm dev
+```
+
+Open <http://localhost:5173>, leave the server address empty, and log in.
+
+## Phone app
+
+CI builds a debug APK on every push: open a run under **Actions** and download `openchef-debug-apk`. At login, enter your server's full `https://` address. Android blocks plain HTTP.
+
+## License
+
+Not chosen yet.
+
+## Inspiration
+
+- [openGym](https://github.com/DuarteSantos8/openGym): a self-hosted gym tracker with an Android app. OpenChef follows its approach: your own server plus a React and Capacitor phone app.
+- [Claude's recipe cards](https://support.claude.com/en/articles/13641943): adjustable servings and a step-by-step cooking mode, which the cook view builds on.
