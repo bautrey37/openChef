@@ -6,12 +6,12 @@ OpenChef is a self-hosted household cooking app: a Phoenix JSON API plus a React
 
 - `server/`: Phoenix 1.8 JSON API (no HTML, no assets), PostgreSQL.
 - `app/`: React 19 + Vite, TypeScript; `app/android/` is the Capacitor Android project.
-- `compose.dev.yaml`: dev Postgres on `127.0.0.1:5433` (5432 is left free for a local Postgres).
+- `compose.dev.yaml`: dev Postgres on `127.0.0.1:5433`.
 - `.github/workflows/ci.yml`: server checks, app checks and a debug APK artifact.
 
 ## Setup
 
-Tool versions live in `.tool-versions` (asdf) and pnpm in `app/package.json` `packageManager` (corepack). CI reads the same files, so change versions there only.
+Tool versions live in `.tool-versions` and the pnpm version in `app/package.json` `packageManager`. CI reads the same files, so change versions there only.
 
 ```sh
 docker compose -f compose.dev.yaml up -d
@@ -28,6 +28,8 @@ cd server && mix format --check-formatted && mix deps.unlock --check-unused \
   && MIX_ENV=test mix compile --warnings-as-errors && mix test
 cd app && pnpm lint && pnpm test && pnpm build
 ```
+
+Single test: `mix test path/to/file_test.exs:12` in `server/`, `pnpm test src/App.test.tsx -t "saves edits"` in `app/`.
 
 Fix failing tests; never skip them.
 
@@ -53,10 +55,6 @@ Commits before `docs: add AGENTS.md` predate this rule.
 
 ## Code
 
-- Server data access takes an `OpenChef.Accounts.Scope` as the first argument and filters by `household_id`; never query household data without it.
-- The server address is entered in the app at login, so no hostname (tailnet or otherwise) belongs in the repo or CI.
-- The app calls the API through Capacitor's native HTTP, so the server has no CORS config.
-- Secrets never go in the repo; a gitleaks pre-commit hook checks every commit.
 - No comments that restate the code. The why belongs in the commit message.
 
 ## Known warnings
