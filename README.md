@@ -60,7 +60,7 @@ There are no passwords. The server runs behind `tailscale serve`, which tells it
 
 ## Phone app
 
-CI builds a debug APK on every push: open a run under **Actions** and download `openchef-debug-apk`. The phone needs Tailscale on, logged in as a user the server knows. At login, enter your server's full `https://` address. Android blocks plain HTTP.
+Install the signed APK from the latest release under **Releases**. Releases are cut by hand when a milestone is done; see [docs/releasing.md](docs/releasing.md). CI also builds a debug APK on every push, zipped under **Actions** as `openchef-debug-apk`. The phone needs Tailscale on, logged in as a user the server knows. At login, enter your server's full `https://` address. Android blocks plain HTTP.
 
 ## License
 
