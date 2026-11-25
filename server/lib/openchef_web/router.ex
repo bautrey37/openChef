@@ -25,6 +25,8 @@ defmodule OpenChefWeb.Router do
     delete "/session", SessionController, :delete
     get "/pantry", PantryController, :show
     put "/pantry", PantryController, :update
+    get "/settings", SettingsController, :show
+    put "/settings", SettingsController, :update
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
