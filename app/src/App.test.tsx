@@ -20,6 +20,12 @@ const pantry = (text: string) => json({ text, updated_at: '2026-11-23T15:00:00Z'
 const token = (value: string, status = 200) =>
   json({ token: value, expires_at: '2026-11-30T15:00:00Z' }, status)
 
+const DEFAULT_SETTINGS = {
+  household_size: 2,
+  equipment: [],
+  updated_at: null,
+}
+
 beforeEach(() => stored.clear())
 
 describe('logging in', () => {
@@ -157,15 +163,94 @@ describe('the pantry', () => {
     const fetch = fakeServer({
       'POST /api/session/refresh': () => token('t2'),
       'GET /api/pantry': () => pantry('rice'),
+      'GET /api/settings': () => json(DEFAULT_SETTINGS),
       'DELETE /api/session': () => new Response(null, { status: 204 }),
     })
     const user = userEvent.setup()
     render(<App requireServer={false} />)
 
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
     await user.click(await screen.findByRole('button', { name: 'Log out' }))
 
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument()
     expect(stored.has('token')).toBe(false)
     expect(fetch).toHaveBeenCalledWith('/api/session', expect.objectContaining({ method: 'DELETE' }))
+  })
+})
+
+describe('settings', () => {
+  beforeEach(() => stored.set('token', 'old'))
+
+  function settingsServer(put: (body: Record<string, unknown>) => Response) {
+    const bodies: Record<string, unknown>[] = []
+    fakeServer({
+      'POST /api/session/refresh': () => token('t2'),
+      'GET /api/pantry': () => pantry('rice'),
+      'GET /api/settings': () => json(DEFAULT_SETTINGS),
+      'PUT /api/settings': (init) => {
+        const body = JSON.parse(init.body as string)
+        bodies.push(body)
+        return put(body)
+      },
+    })
+    return bodies
+  }
+
+  const saved = (body: Record<string, unknown>) =>
+    json({ ...DEFAULT_SETTINGS, ...body, updated_at: '2026-11-25T18:00:00Z' })
+
+  async function openSettings() {
+    const user = userEvent.setup()
+    render(<App requireServer={false} />)
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
+    await screen.findByRole('heading', { name: 'Household' })
+    return user
+  }
+
+  it('saves a household size change on its own', async () => {
+    const bodies = settingsServer(saved)
+    const user = await openSettings()
+
+    await user.click(screen.getByRole('button', { name: 'More people' }))
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'))
+    expect(bodies).toEqual([{ household_size: 3 }])
+    expect(screen.getByText('Cooking for 3 people')).toBeInTheDocument()
+  })
+
+  it('saves equipment in a fixed order', async () => {
+    const bodies = settingsServer(saved)
+    const user = await openSettings()
+
+    await user.click(screen.getByLabelText('Stovetop'))
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    await user.click(screen.getByLabelText('Oven'))
+
+    await waitFor(() => expect(bodies).toHaveLength(2))
+    expect(bodies[1]).toEqual({ equipment: ['oven', 'stovetop'] })
+  })
+
+  it('reverts a refused change and says why', async () => {
+    settingsServer(() =>
+      json({ errors: { household_size: ['must be less than or equal to 20'] } }, 422),
+    )
+    const user = await openSettings()
+
+    await user.click(screen.getByRole('button', { name: 'More people' }))
+
+    expect(await screen.findByText(/household size must be less than or equal to 20/)).toBeInTheDocument()
+    expect(screen.getByText('Cooking for 2 people')).toBeInTheDocument()
+  })
+
+  it('keeps unsaved pantry text while on another tab', async () => {
+    settingsServer(saved)
+    const user = userEvent.setup()
+    render(<App requireServer={false} />)
+
+    await user.type(await screen.findByLabelText('Pantry text'), ', oats')
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    await user.click(screen.getByRole('button', { name: 'Pantry' }))
+
+    expect(screen.getByLabelText('Pantry text')).toHaveValue('rice, oats')
   })
 })

@@ -1,6 +1,13 @@
 export type Connection = { server: string; token: string }
 export type TokenResponse = { token: string; expires_at: string }
 export type Pantry = { text: string; updated_at: string | null }
+export type Equipment = 'oven' | 'stovetop' | 'microwave' | 'blender' | 'slow_cooker' | 'air_fryer'
+export type Settings = {
+  household_size: number
+  equipment: Equipment[]
+  updated_at: string | null
+}
+export type SettingsChanges = Partial<Omit<Settings, 'updated_at'>>
 export type FieldErrors = Record<string, string[]>
 
 export class ApiError extends Error {
@@ -51,6 +58,12 @@ export const getPantry = ({ server, token }: Connection) =>
 
 export const savePantry = ({ server, token }: Connection, text: string) =>
   request<Pantry>(server, '/pantry', { method: 'PUT', token, body: { text } })
+
+export const getSettings = ({ server, token }: Connection) =>
+  request<Settings>(server, '/settings', { token })
+
+export const saveSettings = ({ server, token }: Connection, changes: SettingsChanges) =>
+  request<Settings>(server, '/settings', { method: 'PUT', token, body: changes })
 
 export const isUnauthorized = (error: unknown) =>
   error instanceof ApiError && error.status === 401

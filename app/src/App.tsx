@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import { LoginScreen } from './screens/LoginScreen'
 import { PantryScreen } from './screens/PantryScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
 import { storage } from './storage'
+import { type Tab, TabBar } from './TabBar'
 
 type State =
   | { status: 'loading' }
@@ -33,6 +35,8 @@ async function restoreSession(): Promise<State> {
 
 export default function App({ requireServer = Capacitor.isNativePlatform() }) {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [tab, setTab] = useState<Tab>('pantry')
+  const [opened, setOpened] = useState<ReadonlySet<Tab>>(new Set(['pantry']))
   const restoreStarted = useRef(false)
 
   useEffect(() => {
@@ -50,6 +54,8 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
 
   const signOut = useCallback(async () => {
     await storage.clearToken()
+    setTab('pantry')
+    setOpened(new Set(['pantry']))
     setState((current) => ({
       status: 'signedOut',
       server: current.status === 'signedIn' ? current.connection.server : DEFAULT_SERVER,
@@ -63,6 +69,11 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
     },
     [signOut],
   )
+
+  function selectTab(next: Tab) {
+    setTab(next)
+    setOpened((current) => (current.has(next) ? current : new Set([...current, next])))
+  }
 
   switch (state.status) {
     case 'loading':
@@ -81,11 +92,21 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
       )
     case 'signedIn':
       return (
-        <PantryScreen
-          connection={state.connection}
-          onUnauthorized={signOut}
-          onLogout={() => handleLogout(state.connection)}
-        />
+        <div className="shell">
+          <div className="shell__view" hidden={tab !== 'pantry'}>
+            <PantryScreen connection={state.connection} onUnauthorized={signOut} />
+          </div>
+          {opened.has('settings') && (
+            <div className="shell__view" hidden={tab !== 'settings'}>
+              <SettingsScreen
+                connection={state.connection}
+                onUnauthorized={signOut}
+                onLogout={() => handleLogout(state.connection)}
+              />
+            </div>
+          )}
+          <TabBar current={tab} onSelect={selectTab} />
+        </div>
       )
   }
 }

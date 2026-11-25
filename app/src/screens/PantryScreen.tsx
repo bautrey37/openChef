@@ -4,7 +4,6 @@ import { ApiError, type Connection, type Pantry, getPantry, isUnauthorized, save
 type Props = {
   connection: Connection
   onUnauthorized: () => void
-  onLogout: () => void
 }
 
 const HEADINGS = 'Staples\n\n\nUse up\n\n\nSwaps\n'
@@ -31,7 +30,7 @@ function saveErrorMessage(error: unknown) {
   return "Not saved. Can't reach the server."
 }
 
-export function PantryScreen({ connection, onUnauthorized, onLogout }: Props) {
+export function PantryScreen({ connection, onUnauthorized }: Props) {
   const [saved, setSaved] = useState<Pantry | null>(null)
   const [text, setText] = useState('')
   const [loadFailed, setLoadFailed] = useState(false)
@@ -87,12 +86,7 @@ export function PantryScreen({ connection, onUnauthorized, onLogout }: Props) {
 
   return (
     <main className="screen">
-      <header className="topbar">
-        <h1>Pantry</h1>
-        <button type="button" className="button button--quiet" onClick={onLogout}>
-          Log out
-        </button>
-      </header>
+      <h1>Pantry</h1>
 
       {loadFailed ? (
         <div className="card notice" role="alert">
