@@ -41,8 +41,10 @@ docker compose -f compose.dev.yaml up -d
 cd server
 mix setup
 mix run -e 'OpenChef.Accounts.register_user(%{email: "dev@openchef.local"})'
-mix phx.server
+ANTHROPIC_API_KEY=sk-ant-... mix phx.server
 ```
+
+Recipes come from Claude, so the server needs an Anthropic API key in `ANTHROPIC_API_KEY`. Without one, everything else works and the Cook tab says recipes aren't set up. `OPENCHEF_AI_MODEL` picks another model (default `claude-opus-5-5`).
 
 In a second terminal:
 

@@ -26,7 +26,15 @@ const DEFAULT_SETTINGS = {
   updated_at: null,
 }
 
-beforeEach(() => stored.clear())
+beforeEach(() => {
+  stored.clear()
+  localStorage.clear()
+})
+
+async function openPantry(user = userEvent.setup()) {
+  await user.click(await screen.findByRole('button', { name: 'Pantry' }))
+  return user
+}
 
 describe('logging in', () => {
   async function logIn(server = '') {
@@ -35,13 +43,13 @@ describe('logging in', () => {
     await user.click(await screen.findByRole('button', { name: 'Log in' }))
   }
 
-  it('shows the pantry and stores the token', async () => {
+  it('opens the Cook tab and stores the token', async () => {
     fakeServer({ 'POST /api/session/tailscale': () => token('t1', 201), 'GET /api/pantry': () => pantry('rice') })
     render(<App requireServer={false} />)
 
     await logIn()
 
-    expect(await screen.findByLabelText('Pantry text')).toHaveValue('rice')
+    expect(await screen.findByRole('heading', { name: 'What can I cook?' })).toBeInTheDocument()
     expect(stored.get('token')).toBe('t1')
   })
 
@@ -73,7 +81,7 @@ describe('logging in', () => {
 
     await logIn('https://kitchen.example.ts.net')
 
-    await screen.findByLabelText('Pantry text')
+    await screen.findByRole('heading', { name: 'What can I cook?' })
     expect(stored.get('server')).toBe('https://kitchen.example.ts.net')
     expect(fetch.mock.calls[0][0]).toBe('https://kitchen.example.ts.net/api/session/tailscale')
   })
@@ -89,6 +97,7 @@ describe('a stored session', () => {
     })
     render(<App requireServer={false} />)
 
+    await openPantry()
     expect(await screen.findByLabelText('Pantry text')).toHaveValue('rice')
     expect(headersOf(fetch.mock.calls[0][1]!).authorization).toBe('Bearer old')
     expect(stored.get('token')).toBe('new')
@@ -116,8 +125,8 @@ describe('the pantry', () => {
         return pantry('rice, oats')
       },
     })
-    const user = userEvent.setup()
     render(<App requireServer={false} />)
+    const user = await openPantry()
 
     await user.type(await screen.findByLabelText('Pantry text'), ', oats')
     expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes')
@@ -135,8 +144,8 @@ describe('the pantry', () => {
       'PUT /api/pantry': () =>
         json({ errors: { text: ['should be at most 20000 character(s)'] } }, 422),
     })
-    const user = userEvent.setup()
     render(<App requireServer={false} />)
+    const user = await openPantry()
 
     await user.type(await screen.findByLabelText('Pantry text'), '!')
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -145,16 +154,18 @@ describe('the pantry', () => {
   })
 
   it('offers a retry when the pantry cannot load', async () => {
-    let attempts = 0
+    let failing = true
     fakeServer({
       'POST /api/session/refresh': () => token('t2'),
       'GET /api/pantry': () =>
-        ++attempts === 1 ? json({ errors: { detail: 'Internal Server Error' } }, 500) : pantry('rice'),
+        failing ? json({ errors: { detail: 'Internal Server Error' } }, 500) : pantry('rice'),
     })
-    const user = userEvent.setup()
     render(<App requireServer={false} />)
+    const user = await openPantry()
 
-    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    failing = false
+    await user.click(retry)
 
     expect(await screen.findByLabelText('Pantry text')).toHaveValue('rice')
   })
@@ -170,10 +181,12 @@ describe('the pantry', () => {
     render(<App requireServer={false} />)
 
     await user.click(await screen.findByRole('button', { name: 'Settings' }))
+    expect(localStorage.getItem('openchef.cook')).not.toBeNull()
     await user.click(await screen.findByRole('button', { name: 'Log out' }))
 
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument()
     expect(stored.has('token')).toBe(false)
+    expect(localStorage.getItem('openchef.cook')).toBeNull()
     expect(fetch).toHaveBeenCalledWith('/api/session', expect.objectContaining({ method: 'DELETE' }))
   })
 })
@@ -244,8 +257,8 @@ describe('settings', () => {
 
   it('keeps unsaved pantry text while on another tab', async () => {
     settingsServer(saved)
-    const user = userEvent.setup()
     render(<App requireServer={false} />)
+    const user = await openPantry()
 
     await user.type(await screen.findByLabelText('Pantry text'), ', oats')
     await user.click(screen.getByRole('button', { name: 'Settings' }))

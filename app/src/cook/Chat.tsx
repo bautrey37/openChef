@@ -1,0 +1,168 @@
+import { type FormEvent, useEffect, useRef } from 'react'
+import type { Idea } from '../api'
+import { CloseIcon, PencilIcon, PotIcon, SendIcon } from './icons'
+import { duration } from './recipe'
+import type { Message, Outcome } from './session'
+
+function Avatar() {
+  return (
+    <span aria-hidden="true" className="avatar">
+      <PotIcon size={16} />
+    </span>
+  )
+}
+
+type MessagesProps = {
+  messages: Message[]
+  pending: boolean
+  shown: boolean
+  onPick: (idea: Idea) => void
+  onOpenRecipe: () => void
+  onRetry: (text: string) => void
+}
+
+export function Messages({ messages, pending, shown, onPick, onOpenRecipe, onRetry }: MessagesProps) {
+  const end = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ block: 'end' })
+  }, [messages.length, pending, shown])
+
+  return (
+    <div className="messages" aria-live="polite">
+      {messages.map((message) =>
+        message.role === 'user' ? (
+          <div key={message.id} className="message message--user">
+            <p className="bubble">{message.text}</p>
+            {message.failed && (
+              <div className="message__failed" role="alert">
+                <p>{message.failed}</p>
+                <button type="button" className="text-button" onClick={() => onRetry(message.text)}>
+                  Try again
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div key={message.id} className="message message--assistant">
+            <Avatar />
+            <div className="message__body">
+              <p>{message.text}</p>
+              {message.ideas.length > 0 && (
+                <ul className="ideas" aria-label="Ideas">
+                  {message.ideas.map((idea) => (
+                    <li key={idea.title}>
+                      <button type="button" className="idea" onClick={() => onPick(idea)}>
+                        <span className="idea__top">
+                          <span className="idea__title">{idea.title}</span>
+                          {idea.minutes > 0 && <span className="idea__time">{duration(idea.minutes)}</span>}
+                        </span>
+                        <span className="idea__summary">{idea.summary}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Receipt outcome={message.outcome} onOpen={onOpenRecipe} />
+            </div>
+          </div>
+        ),
+      )}
+      {pending && (
+        <div className="message message--assistant">
+          <Avatar />
+          <p className="message__body muted" role="status">
+            Thinking…
+          </p>
+        </div>
+      )}
+      <div ref={end} />
+    </div>
+  )
+}
+
+function Receipt({ outcome, onOpen }: { outcome: Outcome; onOpen: () => void }) {
+  if (outcome.kind === 'none') return null
+  if (outcome.kind === 'unchanged') return <p className="receipt-note">Recipe unchanged</p>
+  const label =
+    outcome.kind === 'opened'
+      ? 'Open the recipe'
+      : `Recipe updated: ${outcome.count} ${outcome.count === 1 ? 'change' : 'changes'}`
+  if (outcome.undone) {
+    return (
+      <p className="receipt-note">
+        <del className="strike">{label}</del> Undone
+      </p>
+    )
+  }
+  return (
+    <button type="button" className="receipt" onClick={onOpen}>
+      <PencilIcon size={16} />
+      {label}
+    </button>
+  )
+}
+
+export type Toast = { text: string; action: 'undo' | 'restore' | null }
+
+type DockProps = {
+  draft: string
+  placeholder: string
+  chips: string[]
+  pending: boolean
+  toast: Toast | null
+  onDraft: (draft: string) => void
+  onSend: (text: string) => void
+  onToastAction: () => void
+  onDismissToast: () => void
+}
+
+export function Dock(props: DockProps) {
+  const { draft, pending, toast } = props
+  const cantSend = pending || !draft.trim()
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!cantSend) props.onSend(draft)
+  }
+
+  return (
+    <div className="dock">
+      {toast && (
+        <div className="toast" role="status">
+          <p>{toast.text}</p>
+          {toast.action && (
+            <button type="button" className="toast__action" onClick={props.onToastAction}>
+              Undo
+            </button>
+          )}
+          <button type="button" className="toast__close" aria-label="Dismiss" onClick={props.onDismissToast}>
+            <CloseIcon size={18} />
+          </button>
+        </div>
+      )}
+      {props.chips.length > 0 && (
+        <div className="chips">
+          {props.chips.map((chip) => (
+            <button key={chip} type="button" className="chip" disabled={pending} onClick={() => props.onSend(chip)}>
+              {chip}
+            </button>
+          ))}
+        </div>
+      )}
+      <form className="composer" onSubmit={submit}>
+        <input
+          aria-label="Message"
+          value={draft}
+          placeholder={props.placeholder}
+          autoComplete="off"
+          maxLength={2000}
+          onChange={(event) => props.onDraft(event.target.value)}
+        />
+        <button type="submit" className="send" aria-label="Send" disabled={cantSend}>
+          <SendIcon size={20} strokeWidth={2.2} />
+        </button>
+      </form>
+    </div>
+  )
+}

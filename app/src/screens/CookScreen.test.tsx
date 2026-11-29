@@ -1,0 +1,207 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Recipe, Turn, TurnRequest } from '../api'
+import { fakeServer, json } from '../test/fakeServer'
+import { casserole } from '../test/recipes'
+import { CookScreen } from './CookScreen'
+
+const IDEAS = [
+  { title: 'Sweet potato casserole', summary: 'Spiced, with a crumble', minutes: 120 },
+  { title: 'Brown butter mash', summary: 'With sage', minutes: 40 },
+]
+
+const turn = (overrides: Partial<Turn>): Turn => ({
+  reply: 'Here it is.',
+  ideas: [],
+  recipe: null,
+  tags: [],
+  suggestions: [],
+  ...overrides,
+})
+
+function withOats(): Recipe {
+  const recipe = casserole()
+  recipe.title = 'Sweet potato casserole with oat topping'
+  recipe.groups[1].items[0] = {
+    key: 'oats',
+    name: 'rolled oats',
+    metric: { quantity: 70, unit: 'g' },
+    us: { quantity: 0.75, unit: 'cup' },
+  }
+  recipe.steps[1].text = 'Fold in the oats.'
+  return recipe
+}
+
+function cookServer(...replies: (Turn | Response)[]) {
+  const requests: TurnRequest[] = []
+  fakeServer({
+    'GET /api/pantry': () => json({ text: 'Use up\nsweet potatoes', updated_at: null }),
+    'POST /api/cook/turns': (init) => {
+      requests.push(JSON.parse(init.body as string))
+      const reply = replies.shift()
+      return reply instanceof Response ? reply : json(reply)
+    },
+  })
+  return requests
+}
+
+const renderCook = () =>
+  render(<CookScreen connection={{ server: '', token: 't' }} active onUnauthorized={vi.fn()} />)
+
+async function say(user: ReturnType<typeof userEvent.setup>, text: string) {
+  await user.type(screen.getByRole('textbox', { name: 'Message' }), `${text}{Enter}`)
+}
+
+async function openCasserole() {
+  const user = userEvent.setup()
+  renderCook()
+  await say(user, 'Sweet potato casserole')
+  await screen.findByRole('heading', { name: 'Sweet potato casserole with pecan topping' })
+  return user
+}
+
+beforeEach(() => localStorage.clear())
+
+describe('the Cook tab', () => {
+  it('suggests ideas and opens the one picked', async () => {
+    const requests = cookServer(
+      turn({ reply: 'Two ideas, sweet potatoes first.', ideas: IDEAS }),
+      turn({ reply: 'Here is the casserole.', recipe: casserole() }),
+    )
+    const user = userEvent.setup()
+    renderCook()
+
+    expect(await screen.findByText('sweet potatoes')).toBeInTheDocument()
+    await say(user, 'A Thanksgiving side')
+    await user.click(await screen.findByRole('button', { name: /Sweet potato casserole/ }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Sweet potato casserole with pecan topping' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('110 g')).toBeInTheDocument()
+    expect(requests[0]).toEqual({ message: 'A Thanksgiving side', history: [], recipe: null })
+    expect(requests[1].message).toBe("Let's make this one: Sweet potato casserole")
+    expect(requests[1].history[1].text).toContain('Ideas: Sweet potato casserole; Brown butter mash')
+  })
+
+  it('marks what a message changed and undoes it', async () => {
+    const requests = cookServer(
+      turn({ recipe: casserole() }),
+      turn({
+        reply: 'Swapped the pecans for oats.',
+        recipe: withOats(),
+        tags: [{ key: 'oats', text: 'From your pantry' }],
+      }),
+    )
+    const user = await openCasserole()
+
+    await say(user, 'No pecans')
+
+    expect(await screen.findByText('From your pantry')).toBeInTheDocument()
+    expect(screen.getByText('pecans, chopped').closest('del')).not.toBeNull()
+    expect(screen.getByText('rolled oats').closest('ins')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Recipe updated: 4 changes' })).toBeInTheDocument()
+    expect(requests[1].recipe?.title).toBe('Sweet potato casserole with pecan topping')
+
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
+
+    expect(
+      screen.getByRole('heading', { name: 'Sweet potato casserole with pecan topping' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('rolled oats')).toBeNull()
+    expect(screen.getByText('Recipe updated: 4 changes').closest('del')).not.toBeNull()
+  })
+
+  it('says when a message left the recipe as it was', async () => {
+    cookServer(turn({ recipe: casserole() }), turn({ reply: 'When the edges are set.' }))
+    const user = await openCasserole()
+
+    await say(user, 'How do I know it is done?')
+
+    expect(await screen.findByText('When the edges are set.')).toBeInTheDocument()
+    expect(screen.getByText('Recipe unchanged')).toBeInTheDocument()
+  })
+
+  it('scales servings and switches units', async () => {
+    cookServer(turn({ recipe: casserole() }))
+    const user = await openCasserole()
+
+    await user.click(screen.getByRole('button', { name: 'More servings' }))
+    await user.click(screen.getByRole('button', { name: 'More servings' }))
+
+    expect(screen.getByText('120 g')).toBeInTheDocument()
+    expect(screen.getByText('6 medium')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Units: metric. Switch to US' }))
+
+    expect(screen.getByText('⅔ cup')).toBeInTheDocument()
+  })
+
+  it('explains why a message failed and sends it again', async () => {
+    const requests = cookServer(
+      json({ errors: { detail: 'Service Unavailable', ai: 'not_configured' } }, 503),
+      turn({ reply: 'Two ideas.', ideas: IDEAS }),
+    )
+    const user = userEvent.setup()
+    renderCook()
+
+    await say(user, 'Dinner')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('needs an Anthropic API key')
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('Two ideas.')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(requests[1]).toEqual({ message: 'Dinner', history: [], recipe: null })
+  })
+
+  it('walks through the steps with the amounts each one needs', async () => {
+    cookServer(turn({ recipe: casserole() }))
+    const user = await openCasserole()
+
+    await user.click(screen.getByRole('button', { name: 'Start cooking' }))
+
+    expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()
+    const step = screen.getByRole('listitem', { current: 'step' })
+    expect(within(step).getByText('5 medium')).toBeInTheDocument()
+
+    await user.click(within(step).getByRole('button', { name: 'Start a 50 minute timer' }))
+    expect(within(step).getByRole('status')).toHaveTextContent('50:00 left')
+
+    await user.click(screen.getByRole('button', { name: 'Next step' }))
+    await user.click(screen.getByRole('button', { name: 'Done cooking' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Enjoy the meal.')
+    expect(screen.getByRole('button', { name: 'Start cooking' })).toBeInTheDocument()
+  })
+
+  it('keeps the recipe after a reload', async () => {
+    cookServer(turn({ recipe: casserole() }))
+    const user = userEvent.setup()
+    const first = renderCook()
+    await say(user, 'Sweet potato casserole')
+    await screen.findByRole('heading', { name: 'Sweet potato casserole with pecan topping' })
+
+    first.unmount()
+    renderCook()
+
+    expect(
+      screen.getByRole('heading', { name: 'Sweet potato casserole with pecan topping' }),
+    ).toBeInTheDocument()
+  })
+
+  it('starts over and can bring the recipe back', async () => {
+    cookServer(turn({ recipe: casserole() }))
+    const user = await openCasserole()
+
+    await user.click(screen.getByRole('button', { name: 'Start over' }))
+
+    expect(screen.getByRole('heading', { name: 'What can I cook?' })).toBeInTheDocument()
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
+
+    expect(
+      screen.getByRole('heading', { name: 'Sweet potato casserole with pecan topping' }),
+    ).toBeInTheDocument()
+  })
+})

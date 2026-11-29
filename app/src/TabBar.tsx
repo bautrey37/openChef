@@ -1,6 +1,17 @@
-export type Tab = 'pantry' | 'settings'
+export type Tab = 'cook' | 'pantry' | 'settings'
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+  {
+    id: 'cook',
+    label: 'Cook',
+    icon: (
+      <>
+        <path d="M5 11h14v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z" />
+        <path d="M3 11h18" />
+        <path d="M10 7.5c0-1.2 1-1.6 1-2.8M14 7.5c0-1.2 1-1.6 1-2.8" />
+      </>
+    ),
+  },
   {
     id: 'pantry',
     label: 'Pantry',

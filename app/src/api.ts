@@ -10,14 +10,52 @@ export type Settings = {
 export type SettingsChanges = Partial<Omit<Settings, 'updated_at'>>
 export type FieldErrors = Record<string, string[]>
 
+export type Amount = { quantity: number | null; unit: string }
+export type Ingredient = { key: string; name: string; metric: Amount; us: Amount }
+export type IngredientGroup = { key: string; name: string; items: Ingredient[] }
+export type Step = {
+  key: string
+  title: string
+  text: string
+  uses: string[]
+  timer_minutes: number | null
+}
+export type Note = { key: string; label: string; text: string }
+export type Recipe = {
+  title: string
+  description: string
+  servings: number
+  total_minutes: number
+  uses_up: string[]
+  groups: IngredientGroup[]
+  steps: Step[]
+  notes: Note[]
+}
+export type Idea = { title: string; summary: string; minutes: number }
+export type Turn = {
+  reply: string
+  ideas: Idea[]
+  recipe: Recipe | null
+  tags: { key: string; text: string }[]
+  suggestions: string[]
+}
+export type TurnRequest = {
+  message: string
+  history: { role: 'user' | 'assistant'; text: string }[]
+  recipe: Recipe | null
+}
+export type AiProblem = 'not_configured' | 'unavailable' | 'refused' | 'incomplete' | 'invalid_output'
+
 export class ApiError extends Error {
   readonly status: number
   readonly fieldErrors: FieldErrors
+  readonly aiProblem: AiProblem | null
 
-  constructor(status: number, fieldErrors: FieldErrors = {}) {
+  constructor(status: number, fieldErrors: FieldErrors = {}, aiProblem: AiProblem | null = null) {
     super(`Request failed with status ${status}`)
     this.status = status
     this.fieldErrors = fieldErrors
+    this.aiProblem = aiProblem
   }
 }
 
@@ -38,7 +76,7 @@ async function request<T>(server: string, path: string, options: RequestOptions 
     const payload = await response.json().catch(() => null)
     const errors = payload?.errors
     const fieldErrors = errors && typeof errors === 'object' && !('detail' in errors) ? errors : {}
-    throw new ApiError(response.status, fieldErrors)
+    throw new ApiError(response.status, fieldErrors, errors?.ai ?? null)
   }
 
   return (response.status === 204 ? undefined : await response.json()) as T
@@ -64,6 +102,9 @@ export const getSettings = ({ server, token }: Connection) =>
 
 export const saveSettings = ({ server, token }: Connection, changes: SettingsChanges) =>
   request<Settings>(server, '/settings', { method: 'PUT', token, body: changes })
+
+export const takeTurn = ({ server, token }: Connection, turn: TurnRequest) =>
+  request<Turn>(server, '/cook/turns', { method: 'POST', token, body: turn })
 
 export const isUnauthorized = (error: unknown) =>
   error instanceof ApiError && error.status === 401
