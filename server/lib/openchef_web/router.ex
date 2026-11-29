@@ -27,6 +27,7 @@ defmodule OpenChefWeb.Router do
     put "/pantry", PantryController, :update
     get "/settings", SettingsController, :show
     put "/settings", SettingsController, :update
+    post "/cook/turns", CookController, :turn
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

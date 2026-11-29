@@ -29,6 +29,10 @@ config :swoosh, :api_client, false
 
 config :openchef, trust_tailscale_identity: true
 
+config :openchef, OpenChef.AI,
+  api_key: "test-key",
+  req_options: [plug: {Req.Test, OpenChef.AI}]
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

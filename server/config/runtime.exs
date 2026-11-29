@@ -23,6 +23,12 @@ end
 config :openchef, OpenChefWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+if config_env() != :test do
+  config :openchef, OpenChef.AI,
+    api_key: System.get_env("ANTHROPIC_API_KEY"),
+    model: System.get_env("OPENCHEF_AI_MODEL", "claude-opus-5-5")
+end
+
 if config_env() == :prod do
   config :openchef,
     trust_tailscale_identity: System.get_env("TRUST_TAILSCALE_IDENTITY") in ~w(true 1)

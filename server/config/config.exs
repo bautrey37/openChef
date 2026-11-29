@@ -50,6 +50,11 @@ config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]
 
+config :openchef, OpenChef.AI,
+  base_url: "https://api.anthropic.com",
+  model: "claude-opus-5-5",
+  effort: "medium"
+
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 

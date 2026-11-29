@@ -14,4 +14,15 @@ defmodule OpenChefWeb.FallbackController do
     |> put_view(json: OpenChefWeb.ErrorJSON)
     |> render(:"401")
   end
+
+  def call(conn, {:error, reason})
+      when reason in [:not_configured, :unavailable, :refused, :incomplete, :invalid_output] do
+    status = if reason == :not_configured, do: :service_unavailable, else: :bad_gateway
+
+    conn
+    |> put_status(status)
+    |> json(%{
+      errors: %{detail: Plug.Conn.Status.reason_phrase(Plug.Conn.Status.code(status)), ai: reason}
+    })
+  end
 end
