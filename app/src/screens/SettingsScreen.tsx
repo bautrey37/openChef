@@ -119,58 +119,60 @@ export function SettingsScreen({ connection, onUnauthorized, onLogout }: Props) 
         <p className="muted">Loading…</p>
       ) : (
         <>
-          <section className="settings-section settings-row" aria-labelledby="household">
-            <div>
-              <h2 id="household">Household</h2>
-              <p className="muted">
-                {`Cooking for ${settings.household_size} ${settings.household_size === 1 ? 'person' : 'people'}`}
-              </p>
-            </div>
-            <div className="stepper">
-              <button
-                type="button"
-                aria-label="Fewer people"
-                disabled={settings.household_size <= 1}
-                onClick={() => save({ household_size: settings.household_size - 1 })}
-              >
-                −
-              </button>
-              <button
-                type="button"
-                aria-label="More people"
-                disabled={settings.household_size >= MAX_HOUSEHOLD}
-                onClick={() => save({ household_size: settings.household_size + 1 })}
-              >
-                +
-              </button>
-            </div>
-          </section>
+          <div className="card settings-card">
+            <section className="settings-section settings-row" aria-labelledby="household">
+              <div>
+                <h2 id="household">Household</h2>
+                <p className="muted">
+                  {`Cooking for ${settings.household_size} ${settings.household_size === 1 ? 'person' : 'people'}`}
+                </p>
+              </div>
+              <div className="stepper">
+                <button
+                  type="button"
+                  aria-label="Fewer people"
+                  disabled={settings.household_size <= 1}
+                  onClick={() => save({ household_size: settings.household_size - 1 })}
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  aria-label="More people"
+                  disabled={settings.household_size >= MAX_HOUSEHOLD}
+                  onClick={() => save({ household_size: settings.household_size + 1 })}
+                >
+                  +
+                </button>
+              </div>
+            </section>
 
-          <fieldset className="settings-section">
-            <legend className="settings-label">Equipment</legend>
-            <div className="equipment">
-              {EQUIPMENT.map((item) => {
-                const checked = settings.equipment.includes(item.value)
-                return (
-                  <label key={item.value} className="equipment__item">
-                    <input
-                      type="checkbox"
-                      name="equipment"
-                      value={item.value}
-                      checked={checked}
-                      onChange={() => {
-                        const next = EQUIPMENT.map((e) => e.value).filter((value) =>
-                          value === item.value ? !checked : settings.equipment.includes(value),
-                        )
-                        save({ equipment: next })
-                      }}
-                    />
-                    {item.label}
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
+            <fieldset className="settings-section">
+              <legend className="settings-label">Equipment</legend>
+              <div className="equipment">
+                {EQUIPMENT.map((item) => {
+                  const checked = settings.equipment.includes(item.value)
+                  return (
+                    <label key={item.value} className="equipment__item">
+                      <input
+                        type="checkbox"
+                        name="equipment"
+                        value={item.value}
+                        checked={checked}
+                        onChange={() => {
+                          const next = EQUIPMENT.map((e) => e.value).filter((value) =>
+                            value === item.value ? !checked : settings.equipment.includes(value),
+                          )
+                          save({ equipment: next })
+                        }}
+                      />
+                      {item.label}
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+          </div>
 
           <section className="settings-section settings-account" aria-labelledby="account">
             <h2 id="account">Account</h2>
