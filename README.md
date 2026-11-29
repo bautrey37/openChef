@@ -56,6 +56,27 @@ pnpm dev
 
 Open <http://localhost:5173>, leave the server address empty, and log in. The dev server logs you in as `dev@openchef.local`, standing in for Tailscale.
 
+## Self-hosting
+
+On a server with Docker and Tailscale, with HTTPS turned on for your tailnet:
+
+```bash
+git clone https://github.com/bautrey37/openchef
+cd openchef
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 32)
+SECRET_KEY_BASE=$(openssl rand -hex 64)
+ANTHROPIC_API_KEY=sk-ant-...
+EOF
+docker compose up -d --build
+tailscale serve --bg 4000
+docker compose exec server bin/openchef rpc 'OpenChef.Accounts.register_user(%{email: "<tailscale login>"})'
+```
+
+`tailscale serve` prints the `https://` address to enter in the app. Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. `OPENCHEF_AI_MODEL` also goes in `.env`.
+
+The server listens on `127.0.0.1:4000` only. Keep it that way: it trusts the Tailscale login header, so anything that reaches the port directly can log in as any user.
+
 ## Login
 
 There are no passwords. The server runs behind `tailscale serve`, which tells it the Tailscale login of whoever is calling, and only logins added as users get in. Add one with `OpenChef.Accounts.register_user(%{email: "<tailscale login>"})`.

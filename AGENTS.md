@@ -7,12 +7,13 @@ OpenChef is a self-hosted household cooking app: a Phoenix JSON API plus a React
 - `server/`: Phoenix 1.8 JSON API (no HTML, no assets), PostgreSQL.
 - `app/`: React 19 + Vite, TypeScript; `app/android/` is the Capacitor Android project.
 - `compose.dev.yaml`: dev Postgres on `127.0.0.1:5433`.
+- `compose.yaml` and `server/Dockerfile`: the self-hosted server and its Postgres, as project `openchef-prod` so it never shares containers or volumes with the dev stack.
 - `.github/workflows/ci.yml`: server checks, app checks and a debug APK artifact.
 - `.github/workflows/release.yml`: run by hand per milestone; builds a signed APK and publishes it as release `v<version>`. Signing and secrets: `docs/releasing.md`.
 
 ## Setup
 
-Tool versions live in `.tool-versions` and the pnpm version in `app/package.json` `packageManager`. CI reads the same files, so change versions there only.
+Tool versions live in `.tool-versions` and the pnpm version in `app/package.json` `packageManager`. CI reads the same files, so change versions there only. The exception is `server/Dockerfile`, whose `ARG`s pin Elixir and Erlang again: bump them in the same commit.
 
 ```sh
 docker compose -f compose.dev.yaml up -d
