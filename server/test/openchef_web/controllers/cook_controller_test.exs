@@ -191,10 +191,18 @@ defmodule OpenChefWeb.CookControllerTest do
       assert %{"errors" => %{"ai" => "refused"}} = json_response(conn, 502)
     end
 
-    test "returns 502 when Claude is overloaded", %{conn: conn} do
+    test "returns 502 when Claude runs out of tokens", %{conn: conn} do
+      stub_claude(message(@turn, "max_tokens"))
+      conn = post(conn, ~p"/api/cook/turns", %{message: "Hi"})
+      assert %{"errors" => %{"ai" => "incomplete"}} = json_response(conn, 502)
+    end
+
+    test "returns 502 when Claude is overloaded, without retrying", %{conn: conn} do
       stub_claude({529, %{"type" => "error"}})
       conn = post(conn, ~p"/api/cook/turns", %{message: "Hi"})
       assert %{"errors" => %{"ai" => "unavailable"}} = json_response(conn, 502)
+      assert_received {:claude_request, _headers, _request}
+      refute_received {:claude_request, _headers, _request}
     end
 
     test "returns 503 when Claude rejects the API key", %{conn: conn} do
