@@ -51,7 +51,8 @@ defmodule OpenChef.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.3.1"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:req_llm, "~> 1.32"}
     ]
   end
 
