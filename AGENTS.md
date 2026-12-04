@@ -8,7 +8,7 @@ OpenChef is a self-hosted household cooking app: a Phoenix JSON API plus a React
 - `app/`: React 19 + Vite, TypeScript; `app/android/` is the Capacitor Android project.
 - `compose.dev.yaml`: dev Postgres on `127.0.0.1:5433`.
 - `compose.yaml` and `server/Dockerfile`: the self-hosted server and its Postgres, as project `openchef-prod` so it never shares containers or volumes with the dev stack.
-- `.github/workflows/ci.yml`: server checks, app checks and a debug APK artifact.
+- `.github/workflows/ci.yml`: server checks, app checks and a debug APK artifact. On `main` it also pushes the server image to `ghcr.io/bautrey37/openchef-server` as `latest` and the commit SHA.
 - `.github/workflows/release.yml`: run by hand per milestone; builds a signed APK and publishes it as release `v<version>`. Signing and secrets: `docs/releasing.md`.
 
 ## Setup
