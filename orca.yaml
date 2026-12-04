@@ -1,0 +1,9 @@
+scripts:
+  setup: |
+    set -e
+    if [ -f "$ORCA_ROOT_PATH/.claude/settings.json" ]; then
+      mkdir -p .claude
+      cp "$ORCA_ROOT_PATH/.claude/settings.json" .claude/settings.json
+    fi
+    (cd server && mix deps.get)
+    (cd app && pnpm install --frozen-lockfile)
