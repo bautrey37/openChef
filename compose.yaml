@@ -41,8 +41,6 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      DATABASE_URL: ecto://postgres:${POSTGRES_PASSWORD}@db/openchef
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}
       TRUST_TAILSCALE_IDENTITY: "true"
     command: ["sh", "-c", "bin/migrate && exec bin/server"]
     init: true

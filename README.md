@@ -70,7 +70,6 @@ On a server with Docker. Tailscale runs in its own container, so the host needs 
    cat > .env <<EOF
    TS_AUTHKEY=tskey-auth-...
    POSTGRES_PASSWORD=$(openssl rand -hex 32)
-   SECRET_KEY_BASE=$(openssl rand -hex 64)
    ANTHROPIC_API_KEY=sk-ant-...
    EOF
    docker compose up -d --build
