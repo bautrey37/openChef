@@ -4,9 +4,10 @@ Releases are cut by hand when a milestone is done. Each one publishes a signed A
 
 ## Cut a release
 
-1. Check that CI is green on `main`.
-2. Open **Actions** → **Release** → **Run workflow** and enter the version, for example `0.1.0`.
-3. Rewrite the generated release notes around the milestone's theme.
+1. Add the release's entry to the top of [`CHANGELOG.md`](../CHANGELOG.md) and push it to `main`. Write it for people who use OpenChef, from the milestone's closed issues, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## <version> - <YYYY-MM-DD>` heading, then `### Added`, `### Changed`, `### Fixed` or `### Removed` as needed. Call out anything self-hosters must do when they update.
+2. Check that CI is green on `main`.
+3. Open **Actions** → **Release** → **Run workflow** and enter the version, for example `0.1.0`.
+4. Replace the generated release notes with that entry.
 
 The workflow refuses a version that already exists. The workflow's run number becomes the Android `versionCode`, so each release installs over the one before.
 
