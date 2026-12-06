@@ -26,6 +26,7 @@ type Props = {
   timers: Record<string, Timer>
   clock: number
   canUndo: boolean
+  step: number
   onServings: (servings: number) => void
   onUnits: (units: Units) => void
   onStart: () => void
@@ -136,7 +137,7 @@ export function RecipeCard(props: Props) {
           </button>
         </div>
         <button type="button" className="button button--primary button--wide" onClick={props.onStart}>
-          Start cooking
+          {props.step > 0 ? `Resume at step ${props.step + 1}` : 'Start cooking'}
         </button>
         {marking && (
           <div className="recipe__legend">

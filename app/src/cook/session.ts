@@ -22,7 +22,8 @@ export type Session = {
   servings: number | null
   units: Units
   suggestions: string[]
-  cookingStep: number | null
+  cooking: boolean
+  step: number
   timers: Record<string, Timer>
 }
 
@@ -39,7 +40,8 @@ export const emptySession = (units: Units = 'metric'): Session => ({
   servings: null,
   units,
   suggestions: [],
-  cookingStep: null,
+  cooking: false,
+  step: 0,
   timers: {},
 })
 
@@ -137,7 +139,8 @@ export function applyTurn(session: Session, turn: Turn): Session {
     tags: fresh ? {} : Object.fromEntries(turn.tags.map((tag) => [tag.key, tag.text])),
     undo: prev ? [...session.undo, { recipe: prev, servings: session.servings }].slice(-MAX_UNDO) : session.undo,
     servings,
-    cookingStep: fresh ? null : session.cookingStep,
+    cooking: fresh ? false : session.cooking,
+    step: fresh ? 0 : session.step,
     timers: fresh ? {} : session.timers,
     messages: [
       ...session.messages,

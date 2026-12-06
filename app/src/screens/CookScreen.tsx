@@ -236,20 +236,20 @@ export function CookScreen({ connection, active, onUnauthorized }: Props) {
     )
   }
 
-  if (session.cookingStep !== null && now.steps.length > 0) {
+  if (session.cooking && now.steps.length > 0) {
     return (
       <CookMode
         now={now}
         servings={servings}
         unitsLabel={units === 'metric' ? 'metric' : 'US'}
-        step={session.cookingStep}
+        step={session.step}
         timers={session.timers}
         clock={clock}
-        onStep={(step) => update((s) => ({ ...s, cookingStep: step }))}
+        onStep={(step) => update((s) => ({ ...s, step }))}
         onTimer={setTimer}
-        onBack={() => update((s) => ({ ...s, cookingStep: null }))}
+        onBack={() => update((s) => ({ ...s, cooking: false }))}
         onDone={() => {
-          update((s) => ({ ...s, cookingStep: null, timers: {} }))
+          update((s) => ({ ...s, cooking: false, step: 0, timers: {} }))
           setToast({ text: 'Enjoy the meal.', action: null })
         }}
       />
@@ -296,9 +296,10 @@ export function CookScreen({ connection, active, onUnauthorized }: Props) {
             timers={session.timers}
             clock={clock}
             canUndo={session.undo.length > 0}
+            step={Math.min(session.step, now.steps.length - 1)}
             onServings={(next) => update((s) => ({ ...s, servings: next }))}
             onUnits={setUnits}
-            onStart={() => update((s) => ({ ...s, cookingStep: 0 }))}
+            onStart={() => update((s) => ({ ...s, cooking: true }))}
             onUndo={undo}
             onTimer={setTimer}
           />

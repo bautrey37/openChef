@@ -176,6 +176,18 @@ describe('the Cook tab', () => {
     expect(screen.getByRole('button', { name: 'Start cooking' })).toBeInTheDocument()
   })
 
+  it('resumes at the step you left', async () => {
+    cookServer(turn({ recipe: casserole() }))
+    const user = await openCasserole()
+
+    await user.click(screen.getByRole('button', { name: 'Start cooking' }))
+    await user.click(screen.getByRole('button', { name: 'Next step' }))
+    await user.click(screen.getByRole('button', { name: 'Back to recipe' }))
+    await user.click(screen.getByRole('button', { name: 'Resume at step 2' }))
+
+    expect(screen.getByText('Step 2 of 2')).toBeInTheDocument()
+  })
+
   it('keeps the recipe after a reload', async () => {
     cookServer(turn({ recipe: casserole() }))
     const user = userEvent.setup()
