@@ -94,7 +94,7 @@ Install the signed APK from the latest release under **Releases**. Releases are 
 
 ## License
 
-Not chosen yet.
+OpenChef is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you change it and let others use it over a network, such as a hosted service, you must offer them the source code of your changed version.
 
 ## Inspiration
 
