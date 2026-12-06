@@ -1,0 +1,15 @@
+*
+!app
+!server
+app/android
+app/dist
+app/node_modules
+server/_build
+server/cover
+server/deps
+server/doc
+server/test
+server/tmp
+server/.elixir_ls
+server/*.ez
+server/erl_crash.dump

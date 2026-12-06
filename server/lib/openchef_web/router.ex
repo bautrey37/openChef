@@ -12,6 +12,16 @@ defmodule OpenChefWeb.Router do
     plug :require_authenticated
   end
 
+  pipeline :web_app do
+    plug :put_secure_browser_headers
+  end
+
+  scope "/", OpenChefWeb do
+    pipe_through :web_app
+
+    get "/", WebAppController, :index
+  end
+
   scope "/api", OpenChefWeb do
     pipe_through :api
 

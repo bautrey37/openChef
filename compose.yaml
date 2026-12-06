@@ -16,7 +16,9 @@ services:
     restart: unless-stopped
 
   server:
-    build: ./server
+    build:
+      context: .
+      dockerfile: server/Dockerfile
     image: openchef-server
     depends_on:
       db:

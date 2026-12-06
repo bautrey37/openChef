@@ -1,9 +1,22 @@
 ARG ELIXIR_VERSION=1.20.5
 ARG OTP_VERSION=29.1.2
+ARG NODE_VERSION=26.13.1
 ARG DEBIAN_VERSION=trixie-20261123-slim
 
 ARG BUILDER_IMAGE="docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
 ARG RUNNER_IMAGE="docker.io/debian:${DEBIAN_VERSION}"
+ARG APP_BUILDER_IMAGE="docker.io/node:${NODE_VERSION}-trixie-slim"
+
+FROM ${APP_BUILDER_IMAGE} AS app
+
+WORKDIR /app
+
+COPY app/package.json app/pnpm-lock.yaml ./
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')" \
+  && pnpm install --frozen-lockfile
+
+COPY app ./
+RUN pnpm build
 
 FROM ${BUILDER_IMAGE} AS builder
 
@@ -18,19 +31,20 @@ RUN mix local.hex --force \
 
 ENV MIX_ENV="prod"
 
-COPY mix.exs mix.lock ./
+COPY server/mix.exs server/mix.lock ./
 RUN mix deps.get --only $MIX_ENV
 RUN mkdir config
 
-COPY config/config.exs config/${MIX_ENV}.exs config/
+COPY server/config/config.exs server/config/${MIX_ENV}.exs config/
 RUN mix deps.compile
 
-COPY priv priv
-COPY lib lib
+COPY server/priv priv
+COPY server/lib lib
 RUN mix compile
 
-COPY config/runtime.exs config/
-COPY rel rel
+COPY --from=app /app/dist priv/static
+COPY server/config/runtime.exs config/
+COPY server/rel rel
 RUN mix release
 
 FROM ${RUNNER_IMAGE} AS final

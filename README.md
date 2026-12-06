@@ -27,8 +27,9 @@ It runs on your own server and your phone reaches it over Tailscale, so nothing 
 - **Recipes:** "What can I cook?" gives three one-line ideas, then the full recipe for the one you pick. Servings are adjustable.
 - **Cook view:** the recipe stays pinned on screen and you tick off steps as you go.
 - **Cooked:** the AI suggests pantry edits and you confirm them.
+- **Phone or browser:** use the Android app, or open your server's address in a browser.
 
-Later: substitutes from what is in stock, barcode scanning, a shopping list, and a browser version.
+Later: substitutes from what is in stock, barcode scanning and a shopping list.
 
 ## Quick start
 
@@ -73,7 +74,7 @@ tailscale serve --bg 4000
 docker compose exec server bin/openchef rpc 'OpenChef.Accounts.register_user(%{email: "<tailscale login>"})'
 ```
 
-`tailscale serve` prints the `https://` address to enter in the app. Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. `OPENCHEF_AI_MODEL` also goes in `.env`.
+`tailscale serve` prints the `https://` address. Open it in a browser, or enter it in the phone app. Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. `OPENCHEF_AI_MODEL` also goes in `.env`.
 
 The server listens on `127.0.0.1:4000` only. Keep it that way: it trusts the Tailscale login header, so anything that reaches the port directly can log in as any user.
 
