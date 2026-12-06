@@ -16,17 +16,16 @@ and cook with the recipe pinned on your phone.
 
 ## Why OpenChef
 
-Self-hosted recipe apps and pantry apps each cover part of cooking at home. OpenChef links them: it keeps a short pantry, knows your allergies and diet, and asks an AI for recipes that use what you have, starting with what needs using up.
+Self-hosted recipe apps and pantry apps each cover part of cooking at home. OpenChef links them: it keeps a short pantry and asks an AI for recipes that use what you have, starting with what needs using up.
 
 It runs on your own server and your phone reaches it over Tailscale, so nothing is open to the internet. The only outside call is the recipe request to the AI.
 
 ## Features in v0.1
 
 - **Pantry:** one plain-text block in three parts: staples, use up, and swaps. No amounts or expiry dates to keep up to date.
-- **Settings:** allergies, diet, dislikes, household size and equipment. Allergies are blocked in code, not just asked of the AI.
+- **Settings:** household size and kitchen equipment, which every recipe takes into account.
 - **Recipes:** "What can I cook?" gives three one-line ideas, then the full recipe for the one you pick. Servings are adjustable.
 - **Cook view:** the recipe stays pinned on screen and you tick off steps as you go.
-- **Cooked:** the AI suggests pantry edits and you confirm them.
 - **Phone or browser:** use the Android app, or open your server's address in a browser.
 
 Later: substitutes from what is in stock, barcode scanning and a shopping list.
