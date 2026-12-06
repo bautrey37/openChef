@@ -1,6 +1,22 @@
 name: openchef-prod
 
 services:
+  tailscale:
+    image: ghcr.io/tailscale/tailscale:v1.102.2
+    hostname: openchef
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY in .env}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - tsstate:/var/lib/tailscale
+      - ./tailscale:/config:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add: [NET_ADMIN, NET_RAW]
+    restart: unless-stopped
+
   db:
     image: postgres:19.0
     environment:
@@ -28,11 +44,10 @@ services:
       DATABASE_URL: ecto://postgres:${POSTGRES_PASSWORD}@db/openchef
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}
       TRUST_TAILSCALE_IDENTITY: "true"
-    ports:
-      - "127.0.0.1:4000:4000"
     command: ["sh", "-c", "bin/migrate && exec bin/server"]
     init: true
     restart: unless-stopped
 
 volumes:
   pgdata:
+  tsstate:

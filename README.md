@@ -59,24 +59,31 @@ Open <http://localhost:5173>, leave the server address empty, and log in. The de
 
 ## Self-hosting
 
-On a server with Docker and Tailscale, with HTTPS turned on for your tailnet:
+On a server with Docker. Tailscale runs in its own container, so the host needs neither Tailscale nor an open port.
 
-```bash
-git clone https://github.com/bautrey37/openchef
-cd openchef
-cat > .env <<EOF
-POSTGRES_PASSWORD=$(openssl rand -hex 32)
-SECRET_KEY_BASE=$(openssl rand -hex 64)
-ANTHROPIC_API_KEY=sk-ant-...
-EOF
-docker compose up -d --build
-tailscale serve --bg 4000
-docker compose exec server bin/openchef rpc 'OpenChef.Accounts.register_user(%{email: "<tailscale login>"})'
-```
+1. In the Tailscale admin console, turn on HTTPS certificates (DNS page) and generate an auth key (Settings → Keys) that is neither reusable nor ephemeral.
+2. On the server:
 
-`tailscale serve` prints the `https://` address. Open it in a browser, or enter it in the phone app. Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. `OPENCHEF_AI_MODEL` also goes in `.env`.
+   ```bash
+   git clone https://github.com/bautrey37/openchef
+   cd openchef
+   cat > .env <<EOF
+   TS_AUTHKEY=tskey-auth-...
+   POSTGRES_PASSWORD=$(openssl rand -hex 32)
+   SECRET_KEY_BASE=$(openssl rand -hex 64)
+   ANTHROPIC_API_KEY=sk-ant-...
+   EOF
+   docker compose up -d --build
+   docker compose exec server bin/openchef rpc 'OpenChef.Accounts.register_user(%{email: "<tailscale login>"})'
+   ```
 
-The server listens on `127.0.0.1:4000` only. Keep it that way: it trusts the Tailscale login header, so anything that reaches the port directly can log in as any user.
+3. In the admin console, disable key expiry on the new `openchef` machine, or it drops off the tailnet after 180 days. The auth key now shows as invalidated: it is single-use, and the machine keeps its identity in the `tsstate` volume.
+
+OpenChef is at `https://openchef.<your tailnet>.ts.net`. Open it in a browser, or enter it in the phone app. For another name, change `hostname` in `compose.yaml` before the first start. From a device on your tailnet, `curl -X POST https://openchef.<your tailnet>.ts.net/api/session/tailscale` returns a token, or 401 if that device's Tailscale login isn't added.
+
+Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. Logs: `docker compose logs -f server`. `OPENCHEF_AI_MODEL` also goes in `.env`.
+
+The server publishes no port and is not in the Tailscale container's network namespace (no `network_mode: service:tailscale`). Keep it that way: it trusts the Tailscale login header, so anything that reaches port 4000 directly can log in as any user.
 
 ## Login
 
