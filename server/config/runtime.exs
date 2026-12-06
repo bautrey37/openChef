@@ -57,18 +57,13 @@ if config_env() == :prod do
     System.get_env("SECRET_KEY_BASE") || Base.encode64(:crypto.strong_rand_bytes(64))
 
   host = System.get_env("PHX_HOST") || "example.com"
+  {:ok, ip} = System.get_env("PHX_IP", "::") |> String.to_charlist() |> :inet.parse_address()
 
   config :openchef, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
   config :openchef, OpenChefWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
-    http: [
-      # Enable IPv6 and bind on all interfaces.
-      # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
-      # See the documentation on https://bandit.hexdocs.pm/Bandit.html#t:options/0
-      # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0}
-    ],
+    http: [ip: ip],
     secret_key_base: secret_key_base
 
   # ## SSL Support

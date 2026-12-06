@@ -36,11 +36,13 @@ services:
       context: .
       dockerfile: server/Dockerfile
     image: openchef-server
+    network_mode: service:tailscale
     depends_on:
       db:
         condition: service_healthy
     env_file: .env
     environment:
+      PHX_IP: 127.0.0.1
       TRUST_TAILSCALE_IDENTITY: "true"
     command: ["sh", "-c", "bin/migrate && exec bin/server"]
     init: true
