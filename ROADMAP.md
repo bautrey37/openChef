@@ -24,16 +24,17 @@ Each release is a milestone that says what the release is for and when it is don
 A theme gets a version number and a milestone when it becomes next. 1.0 does not wait for all of them.
 
 1. **Cookbook:** save the recipes you cook. After cooking, rate the recipe and note how it went and what to change. Browse past recipes and cook one again without starting over, and the AI uses your notes to make it better next time.
-2. **Any model:** choose the AI provider, model and key in settings, through [ReqLLM](https://github.com/agentjido/req_llm). A comparison runs the same requests on each model and reports speed, cost per recipe and quality, to pick a good default and show which providers work. Local models are supported once the three test pantries pass on one Ollama model. Run from the published image instead of building from source.
-3. **Diet:** choose a diet in settings, such as vegetarian, vegan or keto, and the recipes follow it. The pantry marks items that don't fit the diet. One diet covers the whole household until Household gives each person their own.
-4. **Household:** several users in one household, each with their own settings: allergies (blocked in code), diet and dislikes. Kid mode builds on them: healthy recipes from what is in stock that a picky eater will accept, based on what they like and refuse.
-5. **Meals:** cook one meal from several recipes, such as tacos from guacamole, pico de gallo and seasoned beef, and switch between them easily while cooking. Hand one recipe to another household member's phone so two people cook parts of the meal at once. Needs Household's multiple users.
-6. **Shopping:** barcode scanning with [Open Food Facts](https://world.openfoodfacts.org/) lookup, and a shopping list for missing items.
-7. **Substitutes:** when a recipe calls for something you don't have, find a substitute that is in stock. Ranking swaps with [FlavorGraph](https://github.com/lamypark/FlavorGraph) in a small Python service is experimental: it was built for food pairing, so it has to prove it finds good swaps first. Needs the structured items from Shopping.
-8. **Kitchens:** a pantry per kitchen, for travel, a second home or a move, and an offline pantry on the phone with sync.
-9. **Bar:** cocktail mode. Keep the liquor cabinet as its own pantry and get cocktails made from it.
-10. **Connect:** an MCP server so Claude can read openChef, import from Grocy and Mealie, and recipe import from a URL or photo.
-11. **Languages:** translations into other languages; v0.x is English only.
+2. **Nutrition, with [openNutrition](https://github.com/DuarteSantos8/openNutrition):** link your openNutrition server in settings with a pairing code, the way openGym links to it. Recipes show nutrition per serving that openNutrition works out from the ingredients, and when cooking is done, the portion you ate is logged in openNutrition, so openChef keeps no meal log. openNutrition's tokens only read daily totals today, so this needs it to add scopes for food lookup and for logging a meal.
+3. **Any model:** choose the AI provider, model and key in settings, through [ReqLLM](https://github.com/agentjido/req_llm). A comparison runs the same requests on each model and reports speed, cost per recipe and quality, to pick a good default and show which providers work. Local models are supported once the three test pantries pass on one Ollama model. Run from the published image instead of building from source.
+4. **Diet:** choose a diet in settings, such as vegetarian, vegan or keto, and the recipes follow it. The pantry marks items that don't fit the diet. One diet covers the whole household until Household gives each person their own.
+5. **Household:** several users in one household, each with their own settings: allergies (blocked in code), diet and dislikes. Kid mode builds on them: healthy recipes from what is in stock that a picky eater will accept, based on what they like and refuse.
+6. **Meals:** cook one meal from several recipes, such as tacos from guacamole, pico de gallo and seasoned beef, and switch between them easily while cooking. Hand one recipe to another household member's phone so two people cook parts of the meal at once. Needs Household's multiple users.
+7. **Shopping:** barcode scanning with [Open Food Facts](https://world.openfoodfacts.org/) lookup, and a shopping list for missing items.
+8. **Substitutes:** when a recipe calls for something you don't have, find a substitute that is in stock. Ranking swaps with [FlavorGraph](https://github.com/lamypark/FlavorGraph) in a small Python service is experimental: it was built for food pairing, so it has to prove it finds good swaps first. Needs the structured items from Shopping.
+9. **Kitchens:** a pantry per kitchen, for travel, a second home or a move, and an offline pantry on the phone with sync.
+10. **Bar:** cocktail mode. Keep the liquor cabinet as its own pantry and get cocktails made from it.
+11. **Connect:** an MCP server so Claude can read openChef, import from Grocy and Mealie, and recipe import from a URL or photo.
+12. **Languages:** translations into other languages; v0.x is English only.
 
 ## Undecided
 
@@ -46,4 +47,5 @@ A theme gets a version number and a milestone when it becomes next. 1.0 does not
 
 ## Not planned
 
-- Nutrition tracking, calorie goals and receipt scanning
+- Nutrition tracking and calorie goals: openNutrition does that, and Nutrition sends it the meals
+- Receipt scanning
