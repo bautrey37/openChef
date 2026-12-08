@@ -12,6 +12,8 @@ defmodule OpenChef.Pantries.Pantry do
     timestamps(type: :utc_datetime)
   end
 
+  def max_length, do: @max_length
+
   def changeset(pantry, attrs) do
     pantry
     |> cast(attrs, [:text], empty_values: [])
