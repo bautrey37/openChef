@@ -1,6 +1,8 @@
 defmodule OpenChefWeb.CookControllerTest do
   use OpenChefWeb.ConnCase, async: true
 
+  import OpenChef.ClaudeStub
+
   @moduletag :capture_log
 
   @turn %{
@@ -74,30 +76,6 @@ defmodule OpenChefWeb.CookControllerTest do
       },
       overrides
     )
-  end
-
-  defp stub_claude(response) do
-    test = self()
-
-    Req.Test.stub(OpenChef.AI, fn conn ->
-      {:ok, body, conn} = Plug.Conn.read_body(conn)
-      send(test, {:claude_request, conn.req_headers, Jason.decode!(body)})
-
-      case response do
-        {status, body} -> conn |> Plug.Conn.put_status(status) |> Req.Test.json(body)
-        body -> Req.Test.json(conn, body)
-      end
-    end)
-  end
-
-  defp message(turn, stop_reason \\ "end_turn") do
-    %{
-      "stop_reason" => stop_reason,
-      "content" => [
-        %{"type" => "thinking", "thinking" => ""},
-        %{"type" => "text", "text" => Jason.encode!(turn)}
-      ]
-    }
   end
 
   test "requires a login token", %{conn: conn} do
