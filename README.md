@@ -71,6 +71,7 @@ On a server with Docker. Tailscale runs in its own container, so the host needs 
    POSTGRES_PASSWORD=$(openssl rand -hex 32)
    ANTHROPIC_API_KEY=sk-ant-...
    EOF
+   chmod 600 .env
    docker compose up -d --build
    docker compose exec server bin/openchef rpc 'OpenChef.Accounts.register_user(%{email: "<tailscale login>"})'
    ```
