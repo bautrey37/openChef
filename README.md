@@ -28,7 +28,7 @@ It runs on your own server and your phone reaches it over Tailscale, so nothing 
 - **Cook view:** the recipe stays pinned on screen and you tick off steps as you go.
 - **Phone or browser:** use the Android app, or open your server's address in a browser.
 
-What comes next is in [ROADMAP.md](ROADMAP.md).
+How to use them is in the [user guide](docs/user-guide.md). What comes next is in [ROADMAP.md](ROADMAP.md).
 
 ## Quick start
 

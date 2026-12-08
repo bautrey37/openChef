@@ -1,0 +1,57 @@
+# User guide
+
+How to use openChef once someone in your household runs the server. To set one up, see [Self-hosting](../README.md#self-hosting) in the README.
+
+## Get started
+
+You need Tailscale on your device, logged in with an account the server knows. Whoever runs the server adds your Tailscale login as a user. There are no passwords.
+
+- **Phone:** install the `.apk` from the latest release under **Releases**. At login, enter the server's full address, such as `https://openchef.<your tailnet>.ts.net`.
+- **Browser:** open the server's address. Leave the address field empty and log in.
+
+If login says the server doesn't know you, your Tailscale login hasn't been added yet.
+
+## Pantry
+
+The pantry is one block of text in three parts. Tap **Add the three headings** to start, write under each, and tap **Save**.
+
+<img src="images/pantry.webp" width="260" alt="The Pantry tab with staples, use up and swaps filled in">
+
+- **Staples** are what is always in the kitchen. Recipes assume you have them.
+- **Use up** is what needs cooking soon. Recipe ideas start from these, and recipes mark the ones they use.
+- **Swaps** are substitutions you're happy with, and where one doesn't work.
+
+Leave out amounts and dates. Every recipe request reads the text as you wrote it, so a note like "no fresh herbs this week" works too. Keep it current by editing Use up as things come and go; staples rarely change.
+
+## Settings
+
+- **Household:** how many people you cook for. New recipes are sized for them.
+- **Equipment:** recipes use only what is ticked.
+
+Changes save as you make them.
+
+<img src="images/settings.webp" width="260" alt="The Settings tab with household size and equipment">
+
+## Cook
+
+Ask on the Cook tab, or tap a suggestion such as **What can I cook tonight?** You get three ideas. Pick one and the full recipe opens.
+
+<img src="images/cook-ideas.webp" width="260" alt="Three recipe ideas that use up spinach, lemon and chicken"> <img src="images/recipe.webp" width="260" alt="The recipe with servings, units and Start cooking">
+
+Once a recipe is open, change it by asking: "make it vegetarian", "no oven", "I only have 20 minutes". The recipe updates and marks what changed. Tap **Undo** to put it back. **Recipe** and **Chat** switch between the recipe and the conversation.
+
+On the recipe you can:
+
+- Change the servings with **−** and **+**. Amounts scale; steps don't change.
+- Switch between metric and US units.
+- Tap **Start over** to begin a new recipe. **Undo** right after brings the old one back.
+
+The recipe you're working on stays on this device until you start over or log out.
+
+## Cook view
+
+Tap **Start cooking** to go step by step. The current step shows the ingredients it adds, with their amounts. Steps with a wait have a timer button; the phone vibrates when the timer ends. **Ingredients** shows the whole list. The screen stays on.
+
+Leave the cook view at any time and come back with **Resume at step N**. **Done cooking** at the last step ends it.
+
+<img src="images/cook-view.webp" width="260" alt="The cook view on step 3 of 5, with a running timer">
