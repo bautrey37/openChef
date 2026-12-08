@@ -21,7 +21,11 @@ The pantry is one block of text in three parts. Tap **Add the three headings** t
 - **Use up** is what needs cooking soon. Recipe ideas start from these, and recipes mark the ones they use.
 - **Swaps** are substitutions you're happy with, and where one doesn't work.
 
-Leave out amounts and dates. Every recipe request reads the text as you wrote it, so a note like "no fresh herbs this week" works too. Keep it current by editing Use up as things come and go; staples rarely change.
+Leave out amounts and dates. Every recipe request reads the text as you wrote it, so a note like "no fresh herbs this week" works too.
+
+To keep it current, write what changed in the box above the text, such as "bought eggs, used up the spinach", and tap the arrow. Claude proposes the edits part by part: **Apply** saves them, **Discard** leaves the pantry as it was. You can still edit the text yourself.
+
+<img src="images/pantry-update.webp" width="260" alt="Proposed edits: rice vinegar added to Staples, mushrooms added to Use up and half a lemon taken out">
 
 ## Settings
 

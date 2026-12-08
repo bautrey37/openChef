@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError, type Connection, type Pantry, getPantry, isUnauthorized, savePantry } from '../api'
+import { PantryUpdate } from '../pantry/PantryUpdate'
 
 type Props = {
   connection: Connection
@@ -64,11 +65,11 @@ export function PantryScreen({ connection, onUnauthorized }: Props) {
     setLoadAttempt((n) => n + 1)
   }
 
-  async function handleSave() {
+  async function save(next: string) {
     setSaving(true)
     setSaveError(null)
     try {
-      setSaved(await savePantry(connection, text))
+      setSaved(await savePantry(connection, next))
     } catch (error) {
       if (isUnauthorized(error)) return onUnauthorized()
       setSaveError(saveErrorMessage(error))
@@ -102,6 +103,16 @@ export function PantryScreen({ connection, onUnauthorized }: Props) {
           <p className="muted">
             Three parts: staples, use up and swaps. Every recipe request reads this text as written.
           </p>
+          <PantryUpdate
+            connection={connection}
+            text={text}
+            saving={saving}
+            onApply={(next) => {
+              setText(next)
+              save(next)
+            }}
+            onUnauthorized={onUnauthorized}
+          />
           <textarea
             className="pantry-text"
             aria-label="Pantry text"
@@ -122,7 +133,7 @@ export function PantryScreen({ connection, onUnauthorized }: Props) {
               type="button"
               className="button button--primary"
               disabled={!dirty || saving}
-              onClick={handleSave}
+              onClick={() => save(text)}
             >
               Save
             </button>

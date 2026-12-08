@@ -1,6 +1,7 @@
 export type Connection = { server: string; token: string }
 export type TokenResponse = { token: string; expires_at: string }
 export type Pantry = { text: string; updated_at: string | null }
+export type PantryProposal = { text: string; reply: string }
 export type Equipment = 'oven' | 'stovetop' | 'microwave' | 'blender' | 'slow_cooker' | 'air_fryer'
 export type Settings = {
   household_size: number
@@ -96,6 +97,9 @@ export const getPantry = ({ server, token }: Connection) =>
 
 export const savePantry = ({ server, token }: Connection, text: string) =>
   request<Pantry>(server, '/pantry', { method: 'PUT', token, body: { text } })
+
+export const proposePantry = ({ server, token }: Connection, text: string, note: string) =>
+  request<PantryProposal>(server, '/pantry/proposals', { method: 'POST', token, body: { text, note } })
 
 export const getSettings = ({ server, token }: Connection) =>
   request<Settings>(server, '/settings', { token })
