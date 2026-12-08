@@ -162,7 +162,7 @@ defmodule OpenChefWeb.CookControllerTest do
 
       assert_received {:claude_request, _headers, %{"messages" => [%{"content" => prompt}]}}
       assert prompt =~ ~s("title":"Sweet potato casserole")
-      assert prompt =~ "Cook: A side\nOpenChef: Three ideas."
+      assert prompt =~ "Cook: A side\nopenChef: Three ideas."
     end
 
     test "fixes keys, timers and amounts the schema cannot limit", %{conn: conn} do

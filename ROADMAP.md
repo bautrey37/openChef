@@ -1,8 +1,8 @@
 # Roadmap
 
-OpenChef ships in themed releases. Each one is finished before the next starts, and each ends with a signed APK under Releases ([docs/releasing.md](docs/releasing.md)). There are no dates.
+openChef ships in themed releases. Each one is finished before the next starts, and each ends with a signed APK under Releases ([docs/releasing.md](docs/releasing.md)). There are no dates.
 
-The 0.x releases are for early users and collaborators: the repo is public, but OpenChef is not announced. 1.0 is the public release.
+The 0.x releases are for early users and collaborators: the repo is public, but openChef is not announced. 1.0 is the public release.
 
 ## Principles
 
@@ -14,10 +14,10 @@ The 0.x releases are for early users and collaborators: the repo is public, but 
 
 Each release is a milestone that says what the release is for and when it is done, and lists its issues.
 
-- [v0.1: A working app](https://github.com/bautrey37/openchef/milestone/1)
-- [v0.2: Refine the MVP](https://github.com/bautrey37/openchef/milestone/2)
-- [v0.3: Painless pantry](https://github.com/bautrey37/openchef/milestone/3)
-- [v1.0: Public release](https://github.com/bautrey37/openchef/milestone/4)
+- [v0.1: A working app](https://github.com/bautrey37/openChef/milestone/1)
+- [v0.2: Refine the MVP](https://github.com/bautrey37/openChef/milestone/2)
+- [v0.3: Painless pantry](https://github.com/bautrey37/openChef/milestone/3)
+- [v1.0: Public release](https://github.com/bautrey37/openChef/milestone/4)
 
 ## Later, in proposed order
 
@@ -32,7 +32,7 @@ A theme gets a version number and a milestone when it becomes next. 1.0 does not
 7. **Substitutes:** when a recipe calls for something you don't have, find a substitute that is in stock. Ranking swaps with [FlavorGraph](https://github.com/lamypark/FlavorGraph) in a small Python service is experimental: it was built for food pairing, so it has to prove it finds good swaps first. Needs the structured items from Shopping.
 8. **Kitchens:** a pantry per kitchen, for travel, a second home or a move, and an offline pantry on the phone with sync.
 9. **Bar:** cocktail mode. Keep the liquor cabinet as its own pantry and get cocktails made from it.
-10. **Connect:** an MCP server so Claude can read OpenChef, import from Grocy and Mealie, and recipe import from a URL or photo.
+10. **Connect:** an MCP server so Claude can read openChef, import from Grocy and Mealie, and recipe import from a URL or photo.
 11. **Languages:** translations into other languages; v0.x is English only.
 
 ## Undecided
@@ -41,7 +41,7 @@ A theme gets a version number and a milestone when it becomes next. 1.0 does not
 
 ## Future
 
-- **Hosted OpenChef,** for people who can't self-host or don't pay for an AI service themselves. Every recipe is a paid AI call, so the hosted version has a paid plan to cover it. Self-hosting with your own AI key stays free, and the hosted server's code stays public under AGPL-3.0.
+- **Hosted openChef,** for people who can't self-host or don't pay for an AI service themselves. Every recipe is a paid AI call, so the hosted version has a paid plan to cover it. Self-hosting with your own AI key stays free, and the hosted server's code stays public under AGPL-3.0.
 - Apps on Google Play and the App Store
 
 ## Not planned

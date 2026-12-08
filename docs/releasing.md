@@ -4,7 +4,7 @@ Releases are cut by hand when a milestone is done. Each one publishes a signed A
 
 ## Cut a release
 
-1. Add the release's entry to the top of [`CHANGELOG.md`](../CHANGELOG.md) and push it to `main`. Write it for people who use OpenChef, from the milestone's closed issues, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## <version> - <YYYY-MM-DD>` heading, then `### Added`, `### Changed`, `### Fixed` or `### Removed` as needed. Call out anything self-hosters must do when they update.
+1. Add the release's entry to the top of [`CHANGELOG.md`](../CHANGELOG.md) and push it to `main`. Write it for people who use openChef, from the milestone's closed issues, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## <version> - <YYYY-MM-DD>` heading, then `### Added`, `### Changed`, `### Fixed` or `### Removed` as needed. Call out anything self-hosters must do when they update.
 2. Check that CI is green on `main`.
 3. Open **Actions** → **Release** → **Run workflow** and enter the version, for example `0.1.0`.
 4. Replace the generated release notes with that entry.
@@ -27,7 +27,7 @@ The key lives in a PKCS12 keystore, locked with a password. Create it once, outs
 mkdir -p ~/keys
 docker run --rm -it -v ~/keys:/keys eclipse-temurin:21-jdk keytool -genkeypair \
   -keystore /keys/openchef-release.p12 -storetype PKCS12 -alias openchef \
-  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=OpenChef"
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=openChef"
 ```
 
 Store it as two repo secrets. The second command prompts for the password:

@@ -1,22 +1,22 @@
 <div align="center">
 
-# OpenChef
+# openChef
 
 **A self-hosted kitchen app that cooks from what you already have.**
 
 Keep your pantry as plain text, get recipes built from it,<br>
 and cook with the recipe pinned on your phone.
 
-[![CI](https://github.com/bautrey37/openchef/actions/workflows/ci.yml/badge.svg)](https://github.com/bautrey37/openchef/actions/workflows/ci.yml)
+[![CI](https://github.com/bautrey37/openChef/actions/workflows/ci.yml/badge.svg)](https://github.com/bautrey37/openChef/actions/workflows/ci.yml)
 
 </div>
 
 > [!NOTE]
-> OpenChef is early. Version 0.1 is in progress.
+> openChef is early. Version 0.1 is in progress.
 
-## Why OpenChef
+## Why openChef
 
-Self-hosted recipe apps and pantry apps each cover part of cooking at home. OpenChef links them: it keeps a short pantry and asks an AI for recipes that use what you have, starting with what needs using up.
+Self-hosted recipe apps and pantry apps each cover part of cooking at home. openChef links them: it keeps a short pantry and asks an AI for recipes that use what you have, starting with what needs using up.
 
 It runs on your own server and your phone reaches it over Tailscale, so nothing is open to the internet. The only outside call is the recipe request to the AI.
 
@@ -35,8 +35,8 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 For development. You need Docker and the versions in `.tool-versions`.
 
 ```bash
-git clone https://github.com/bautrey37/openchef
-cd openchef
+git clone https://github.com/bautrey37/openChef
+cd openChef
 docker compose -f compose.dev.yaml up -d
 cd server
 mix setup
@@ -64,8 +64,8 @@ On a server with Docker. Tailscale runs in its own container, so the host needs 
 2. On the server:
 
    ```bash
-   git clone https://github.com/bautrey37/openchef
-   cd openchef
+   git clone https://github.com/bautrey37/openChef
+   cd openChef
    cat > .env <<EOF
    TS_AUTHKEY=tskey-auth-...
    POSTGRES_PASSWORD=$(openssl rand -hex 32)
@@ -77,7 +77,7 @@ On a server with Docker. Tailscale runs in its own container, so the host needs 
 
 3. In the admin console, disable key expiry on the new `openchef` machine, or it drops off the tailnet after 180 days. The auth key now shows as invalidated: it is single-use, and the machine keeps its identity in the `tsstate` volume.
 
-OpenChef is at `https://openchef.<your tailnet>.ts.net`. Open it in a browser, or enter it in the phone app. For another name, change `hostname` in `compose.yaml` before the first start. From a device on your tailnet, `curl -X POST https://openchef.<your tailnet>.ts.net/api/session/tailscale` returns a token, or 401 if that device's Tailscale login isn't added.
+openChef is at `https://openchef.<your tailnet>.ts.net`. Open it in a browser, or enter it in the phone app. For another name, change `hostname` in `compose.yaml` before the first start. From a device on your tailnet, `curl -X POST https://openchef.<your tailnet>.ts.net/api/session/tailscale` returns a token, or 401 if that device's Tailscale login isn't added.
 
 Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. Logs: `docker compose logs -f server`. `OPENCHEF_AI_MODEL` also goes in `.env`.
 
@@ -93,9 +93,9 @@ Install the signed APK from the latest release under **Releases**. Releases are 
 
 ## License
 
-OpenChef is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you change it and let others use it over a network, such as a hosted service, you must offer them the source code of your changed version.
+openChef is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you change it and let others use it over a network, such as a hosted service, you must offer them the source code of your changed version.
 
 ## Inspiration
 
-- [openGym](https://github.com/DuarteSantos8/openGym): a self-hosted gym tracker with an Android app. OpenChef follows its approach: your own server plus a React and Capacitor phone app.
+- [openGym](https://github.com/DuarteSantos8/openGym): a self-hosted gym tracker with an Android app. openChef follows its approach: your own server plus a React and Capacitor phone app.
 - [Claude's recipe cards](https://support.claude.com/en/articles/13641943): adjustable servings and a step-by-step cooking mode, which the cook view builds on.

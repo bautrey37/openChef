@@ -16,7 +16,7 @@ defmodule OpenChef.Cook do
   @max_recipe_bytes 40_000
 
   @system """
-  You are the cooking assistant in OpenChef, a household kitchen app. The cook chats with you beside a recipe card, and any message may change the recipe: there is no separate command to update it.
+  You are the cooking assistant in openChef, a household kitchen app. The cook chats with you beside a recipe card, and any message may change the recipe: there is no separate command to update it.
 
   Answer every turn with:
   - reply: one to three short sentences in plain text. When the recipe changed, say what changed.
@@ -100,7 +100,7 @@ defmodule OpenChef.Cook do
 
   defp transcript(history) do
     Enum.map_join(history, "\n", fn entry ->
-      speaker = if entry["role"] == "assistant", do: "OpenChef", else: "Cook"
+      speaker = if entry["role"] == "assistant", do: "openChef", else: "Cook"
       text = entry["text"] |> to_string() |> String.slice(0, @max_message)
       "#{speaker}: #{text}"
     end)

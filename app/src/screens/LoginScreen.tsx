@@ -52,7 +52,7 @@ export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props)
 
   return (
     <main className="screen screen--center">
-      <h1 className="brand">OpenChef</h1>
+      <h1 className="brand">openChef</h1>
       <form className="card form" onSubmit={handleSubmit} noValidate>
         <div className="field">
           <label htmlFor={`${id}-server`}>Server address</label>
@@ -69,8 +69,8 @@ export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props)
           />
           <p id={`${id}-server-hint`} className="hint">
             {requireServer
-              ? "Your OpenChef server's Tailscale address."
-              : 'Leave empty when OpenChef serves this page.'}
+              ? "Your openChef server's Tailscale address."
+              : 'Leave empty when openChef serves this page.'}
           </p>
         </div>
         <p className="hint">You log in with the Tailscale account this device uses.</p>

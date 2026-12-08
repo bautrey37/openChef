@@ -1,4 +1,4 @@
-# OpenChef
+# openChef
 
 To start your Phoenix server:
 

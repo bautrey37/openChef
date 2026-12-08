@@ -1,6 +1,8 @@
 # AGENTS.md
 
-OpenChef is a self-hosted household cooking app: a Phoenix JSON API plus a React app wrapped for Android with Capacitor.
+openChef is a self-hosted household cooking app: a Phoenix JSON API plus a React app wrapped for Android with Capacitor.
+
+Write the name as openChef in prose and UI, even at the start of a sentence. Code keeps `OpenChef` for Elixir modules and `openchef` for identifiers such as the OTP app, package ID, image and database.
 
 ## Layout
 
