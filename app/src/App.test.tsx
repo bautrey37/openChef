@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -135,6 +135,140 @@ describe('the pantry', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'))
     expect(body).toEqual({ text: 'rice, oats' })
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  })
+
+  describe('updated from a note', () => {
+    const before = 'Staples\nrice\n\nUse up\nspinach, lemon'
+    const after = 'Staples\nrice\n\nUse up\nspinach, eggs'
+
+    function serve(proposal: () => Response) {
+      const sent: Record<string, unknown> = {}
+      fakeServer({
+        'POST /api/session/refresh': () => token('t2'),
+        'GET /api/pantry': () => pantry(before),
+        'POST /api/pantry/proposals': (init) => {
+          sent.proposal = JSON.parse(init.body as string)
+          return proposal()
+        },
+        'PUT /api/pantry': (init) => {
+          sent.saved = JSON.parse(init.body as string)
+          return pantry((sent.saved as { text: string }).text)
+        },
+      })
+      return sent
+    }
+
+    async function propose(note: string) {
+      render(<App requireServer={false} />)
+      const user = await openPantry()
+      await user.type(await screen.findByLabelText('What changed'), note)
+      await user.click(screen.getByRole('button', { name: 'Propose changes' }))
+      return user
+    }
+
+    it('shows the proposed changes and saves them once applied', async () => {
+      const sent = serve(() => json({ text: after, reply: 'Added eggs and took out the lemon.' }))
+      const user = await propose('bought eggs, used the lemon')
+
+      expect(await screen.findByText('Added eggs and took out the lemon.')).toBeInTheDocument()
+      expect(sent.proposal).toEqual({ text: before, note: 'bought eggs, used the lemon' })
+      const changes = screen.getByRole('list', { name: 'Use up changes' })
+      expect(changes).toHaveTextContent('+ eggs')
+      expect(changes).toHaveTextContent('− lemon')
+      expect(sent.saved).toBeUndefined()
+
+      await user.click(screen.getByRole('button', { name: 'Apply' }))
+
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'))
+      expect(sent.saved).toEqual({ text: after })
+      expect(screen.getByLabelText('Pantry text')).toHaveValue(after)
+      expect(screen.getByLabelText('What changed')).toHaveValue('')
+      expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument()
+    })
+
+    it('leaves the pantry alone when discarded', async () => {
+      const sent = serve(() => json({ text: after, reply: 'Added eggs.' }))
+      const user = await propose('bought eggs')
+
+      await user.click(await screen.findByRole('button', { name: 'Discard' }))
+
+      expect(screen.queryByText('Added eggs.')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Pantry text')).toHaveValue(before)
+      expect(screen.getByLabelText('What changed')).toHaveValue('bought eggs')
+      expect(sent.saved).toBeUndefined()
+    })
+
+    it('says when there is nothing to change', async () => {
+      serve(() => json({ text: before, reply: "That doesn't sound like food." }))
+      await propose('hello')
+
+      expect(await screen.findByText('Nothing to change.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument()
+    })
+
+    it('drops a proposal once the pantry text is edited', async () => {
+      serve(() => json({ text: after, reply: 'Added eggs.' }))
+      const user = await propose('bought eggs')
+      await screen.findByText('Added eggs.')
+
+      await user.type(screen.getByLabelText('Pantry text'), ', kale')
+
+      expect(screen.queryByText('Added eggs.')).not.toBeInTheDocument()
+    })
+
+    it('says why the note was not sent', async () => {
+      serve(() => json({ errors: { detail: 'Bad Gateway', ai: 'refused' } }, 502))
+      await propose('bought eggs')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Claude declined that.')
+    })
+
+    it('offers to apply a heading change on its own', async () => {
+      const renamed = 'Staples\nrice\n\nUse up (by Sunday)\nspinach, lemon'
+      const sent = serve(() => json({ text: renamed, reply: 'Moved the date to Sunday.' }))
+      const user = await propose('use the spinach by Sunday')
+
+      const changes = await screen.findByRole('list', { name: 'Headings changes' })
+      expect(changes).toHaveTextContent('+ Use up (by Sunday)')
+      expect(changes).toHaveTextContent('− Use up')
+      await user.click(screen.getByRole('button', { name: 'Apply' }))
+
+      await waitFor(() => expect(sent.saved).toEqual({ text: renamed }))
+    })
+
+    it('says when only order or spacing changes', async () => {
+      serve(() => json({ text: 'Staples\nrice\n\nUse up\nlemon, spinach', reply: 'Put the lemon first.' }))
+      await propose('lemon first')
+
+      expect(await screen.findByText('Only changes order, spacing or capitalization.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled()
+    })
+
+    it('waits for a running save before applying', async () => {
+      const edited = `${before}, kale`
+      let finishSave = () => {}
+      fakeServer({
+        'POST /api/session/refresh': () => token('t2'),
+        'GET /api/pantry': () => pantry(before),
+        'POST /api/pantry/proposals': () => json({ text: `${edited}, eggs`, reply: 'Added eggs.' }),
+        'PUT /api/pantry': (init) =>
+          new Promise((resolve) => {
+            finishSave = () => resolve(pantry(JSON.parse(init.body as string).text))
+          }),
+      })
+      render(<App requireServer={false} />)
+      const user = await openPantry()
+      await user.type(await screen.findByLabelText('Pantry text'), ', kale')
+      await user.type(screen.getByLabelText('What changed'), 'bought eggs')
+      await user.click(screen.getByRole('button', { name: 'Propose changes' }))
+      await screen.findByText('Added eggs.')
+
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+
+      expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
+      act(() => finishSave())
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled())
+    })
   })
 
   it('shows why the server refused the text', async () => {

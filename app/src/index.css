@@ -393,6 +393,48 @@ textarea::placeholder {
   color: var(--muted);
 }
 
+.pantry-update {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.proposal__parts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.proposal__part {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.proposal__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.proposal__items .pill {
+  padding: 3px 10px;
+  font-size: 0.9375rem;
+}
+
+.proposal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 /* Shell */
 
 .shell {
