@@ -12,11 +12,10 @@ The 0.x releases are for early users and collaborators: the repo is public, but 
 
 ## Releases up to 1.0
 
-Each release is a milestone that says what the release is for and when it is done, and lists its issues.
+Each release is a milestone that says what the release is for and when it is done, and lists its issues. Fixes and polish found while cooking are done as needed, outside any milestone.
 
 - [v0.1: A working app](https://github.com/bautrey37/openChef/milestone/1)
-- [v0.2: Refine the MVP](https://github.com/bautrey37/openChef/milestone/2)
-- [v0.3: Painless pantry](https://github.com/bautrey37/openChef/milestone/3)
+- [v0.2: Painless pantry](https://github.com/bautrey37/openChef/milestone/3)
 - [v1.0: Public release](https://github.com/bautrey37/openChef/milestone/4)
 
 ## Later, in proposed order
