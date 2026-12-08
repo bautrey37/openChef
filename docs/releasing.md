@@ -1,10 +1,12 @@
 # Releasing
 
-Releases are cut by hand when a milestone is done. Each one publishes a signed APK as the GitHub release `v<version>`.
+Releases are cut by hand: a minor release such as `0.2.0` when a milestone is done, and a patch release such as `0.1.1` for an app fix in between. Each one publishes a signed APK as the GitHub release `v<version>`.
+
+A release ships everything on `main`, so cut a patch before merging unrelated work. Server-only fixes need no release: the server image is rebuilt on every push to `main`.
 
 ## Cut a release
 
-1. Add the release's entry to the top of [`CHANGELOG.md`](../CHANGELOG.md) and push it to `main`. Write it for people who use openChef, from the milestone's closed issues, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## <version> - <YYYY-MM-DD>` heading, then `### Added`, `### Changed`, `### Fixed` or `### Removed` as needed. Call out anything self-hosters must do when they update.
+1. Add the release's entry to the top of [`CHANGELOG.md`](../CHANGELOG.md) and push it to `main`. Write it for people who use openChef, from the milestone's closed issues or the fix, in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## <version> - <YYYY-MM-DD>` heading, then `### Added`, `### Changed`, `### Fixed` or `### Removed` as needed. Call out anything self-hosters must do when they update.
 2. Check that CI is green on `main`.
 3. Open **Actions** → **Release** → **Run workflow** and enter the version, for example `0.1.0`.
 4. Replace the generated release notes with that entry.
