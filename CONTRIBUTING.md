@@ -12,7 +12,7 @@ openChef is early, so expect things to change. Help of any size is welcome.
 
 ## Get in touch
 
-Use [GitHub issues](https://github.com/bautrey37/openChef/issues) for bugs, ideas and questions.
+Use [GitHub issues](https://github.com/bautrey37/openChef/issues) for bugs, ideas and questions. Report security problems privately instead, as [SECURITY.md](SECURITY.md) describes.
 
 ## Pull requests
 
