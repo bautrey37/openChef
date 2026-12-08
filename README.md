@@ -82,7 +82,7 @@ openChef is at `https://openchef.<your tailnet>.ts.net`. Open it in a browser, o
 
 Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. Logs: `docker compose logs -f server`. `OPENCHEF_AI_MODEL` also goes in `.env`.
 
-The server shares the Tailscale container's network and listens only on 127.0.0.1 (`PHX_IP`), so `tailscale serve` is the only way in. Keep it that way: it trusts the Tailscale login header, so anything that reaches port 4000 directly can log in as any user. A container IP is no barrier, since the Docker host and its host-network containers can reach those.
+The server shares the Tailscale container's network and listens only on 127.0.0.1 (`PHX_IP`), so `tailscale serve` is the only way in. Keep it that way: it trusts the Tailscale login header, so anything that reaches port 4000 directly can log in as any user. The server refuses to start if `PHX_IP` isn't a loopback address. A container IP is no barrier, since the Docker host and its host-network containers can reach those.
 
 ## Login
 

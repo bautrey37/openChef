@@ -30,8 +30,9 @@ if config_env() != :test do
 end
 
 if config_env() == :prod do
-  config :openchef,
-    trust_tailscale_identity: System.get_env("TRUST_TAILSCALE_IDENTITY") in ~w(true 1)
+  trust_tailscale_identity = System.get_env("TRUST_TAILSCALE_IDENTITY") in ~w(true 1)
+
+  config :openchef, trust_tailscale_identity: trust_tailscale_identity
 
   connection =
     if url = System.get_env("DATABASE_URL") do
@@ -58,6 +59,13 @@ if config_env() == :prod do
 
   host = System.get_env("PHX_HOST") || "example.com"
   {:ok, ip} = System.get_env("PHX_IP", "::") |> String.to_charlist() |> :inet.parse_address()
+
+  loopback? = match?({127, _, _, _}, ip) or ip == {0, 0, 0, 0, 0, 0, 0, 1}
+
+  if trust_tailscale_identity and not loopback? do
+    raise "TRUST_TAILSCALE_IDENTITY needs PHX_IP on loopback, such as 127.0.0.1: " <>
+            "anything else that reaches the port can log in as any user"
+  end
 
   config :openchef, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
