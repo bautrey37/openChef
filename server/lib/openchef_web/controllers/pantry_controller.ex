@@ -2,6 +2,7 @@ defmodule OpenChefWeb.PantryController do
   use OpenChefWeb, :controller
 
   alias OpenChef.Pantries
+  alias OpenChef.Pantries.Proposal
 
   action_fallback OpenChefWeb.FallbackController
 
@@ -12,6 +13,12 @@ defmodule OpenChefWeb.PantryController do
   def update(conn, params) do
     with {:ok, pantry} <- Pantries.update_pantry(conn.assigns.current_scope, params) do
       render(conn, :show, pantry: pantry)
+    end
+  end
+
+  def propose(conn, params) do
+    with {:ok, proposal} <- Proposal.propose(params) do
+      json(conn, proposal)
     end
   end
 end

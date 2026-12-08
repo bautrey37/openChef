@@ -35,6 +35,7 @@ defmodule OpenChefWeb.Router do
     delete "/session", SessionController, :delete
     get "/pantry", PantryController, :show
     put "/pantry", PantryController, :update
+    post "/pantry/proposals", PantryController, :propose
     get "/settings", SettingsController, :show
     put "/settings", SettingsController, :update
     post "/cook/turns", CookController, :turn
