@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, type Connection, type Idea, getPantry, isUnauthorized, takeTurn } from '../api'
 import { Dock, Messages, type Toast } from '../cook/Chat'
 import { CookMode } from '../cook/CookMode'
-import { display, type Units, pantryUseUp } from '../cook/recipe'
+import { display, type Units } from '../cook/recipe'
 import { RecipeCard } from '../cook/RecipeCard'
+import { pantryParts } from '../pantry/text'
 import {
   type Session,
   applyTurn,
@@ -70,7 +71,7 @@ export function CookScreen({ connection, active, onUnauthorized }: Props) {
     if (!active) return
     let current = true
     getPantry(connection).then(
-      (pantry) => current && setUseUp(pantryUseUp(pantry.text).slice(0, 4)),
+      (pantry) => current && setUseUp(pantryParts(pantry.text).useUp.slice(0, 4)),
       () => undefined,
     )
     return () => {

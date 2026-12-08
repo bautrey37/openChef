@@ -255,16 +255,3 @@ export function wordDiff(before: string | null, now: string): Seg[] {
   }
   return segs
 }
-
-export function pantryUseUp(pantry: string): string[] {
-  const lines = pantry.split('\n')
-  const start = lines.findIndex((line) => /^\s*use up\b/i.test(line))
-  if (start === -1) return []
-  const items: string[] = []
-  const first = lines[start].replace(/^\s*use up\b\s*(\([^)]*\))?\s*:?/i, '')
-  for (const line of [first, ...lines.slice(start + 1)]) {
-    if (/^\s*(staples|swaps)\b/i.test(line)) break
-    items.push(...line.split(',').map((item) => item.trim()).filter(Boolean))
-  }
-  return items
-}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countChanges, diffByKey, display, formatAmount, pantryUseUp, wordDiff } from './recipe'
+import { countChanges, diffByKey, display, formatAmount, wordDiff } from './recipe'
 import { casserole } from '../test/recipes'
 
 describe('formatAmount', () => {
@@ -109,21 +109,5 @@ describe('countChanges', () => {
   it('is not fooled by scaling, since both sides use the same servings', () => {
     const recipe = casserole()
     expect(countChanges(display(recipe, 6, 'us'), display(casserole(), 6, 'us'))).toBe(0)
-  })
-})
-
-describe('pantryUseUp', () => {
-  it('reads the use up part of the pantry', () => {
-    const pantry = 'Staples\nrice, oats\n\nUse up\nsweet potatoes, half a lemon\nspinach\n\nSwaps\nhoney'
-    expect(pantryUseUp(pantry)).toEqual(['sweet potatoes', 'half a lemon', 'spinach'])
-  })
-
-  it('reads items written on the heading line', () => {
-    expect(pantryUseUp('Staples: rice\nUse up: spinach, kale')).toEqual(['spinach', 'kale'])
-    expect(pantryUseUp('Use up (cook these first)\nspinach')).toEqual(['spinach'])
-  })
-
-  it('is empty without that heading', () => {
-    expect(pantryUseUp('rice, oats')).toEqual([])
   })
 })
