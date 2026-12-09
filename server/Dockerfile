@@ -11,7 +11,7 @@ FROM ${APP_BUILDER_IMAGE} AS app
 
 WORKDIR /app
 
-COPY app/package.json app/pnpm-lock.yaml ./
+COPY app/package.json app/pnpm-lock.yaml app/pnpm-workspace.yaml ./
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')" \
   && pnpm install --frozen-lockfile
 
