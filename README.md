@@ -12,7 +12,7 @@ and cook with the recipe pinned on your phone.
 </div>
 
 > [!NOTE]
-> openChef is early. Version 0.1 is in progress.
+> openChef is early: releases before 1.0 are for early users, and things will change.
 
 ## Why openChef
 
