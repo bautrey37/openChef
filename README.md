@@ -4,7 +4,7 @@
 
 **A self-hosted kitchen app that cooks from what you already have.**
 
-Keep your pantry as plain text, get recipes built from it,<br>
+Keep track of your pantry, get recipes built from it,<br>
 and cook with the recipe pinned on your phone.
 
 [![CI](https://github.com/bautrey37/openChef/actions/workflows/ci.yml/badge.svg)](https://github.com/bautrey37/openChef/actions/workflows/ci.yml)
