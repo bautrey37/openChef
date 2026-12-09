@@ -4,6 +4,9 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    dedupe: ['@capacitor/core'],
+  },
   server: {
     proxy: {
       '/api': {
