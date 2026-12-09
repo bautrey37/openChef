@@ -15,7 +15,7 @@ The workflow refuses a version that already exists. The workflow's run number be
 
 ## Install on a phone
 
-Open the release on the phone and tap the `.apk`. While the repo is private, log in to GitHub in the phone's browser first.
+Open the release on the phone and tap the `.apk`.
 
 The debug APKs that CI builds on every push come zipped and are signed with a new key each time, so they can't update each other. Use them only with `adb install`.
 
