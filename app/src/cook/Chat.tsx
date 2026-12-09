@@ -71,8 +71,13 @@ export function Messages({ messages, pending, shown, onPick, onOpenRecipe, onRet
       {pending && (
         <div className="message message--assistant">
           <Avatar />
-          <p className="message__body muted" role="status">
-            Thinking…
+          <p className="message__body muted thinking" role="status">
+            Thinking
+            <span aria-hidden="true" className="thinking__dots">
+              <span />
+              <span />
+              <span />
+            </span>
           </p>
         </div>
       )}
