@@ -2,6 +2,12 @@
 
 What changed in each openChef release, newest first. Each entry is written when its release is cut; see [docs/releasing.md](docs/releasing.md).
 
+## 0.1.1 - 2026-12-09
+
+### Changed
+
+- **Android app** now needs Android 8.0 or newer. It's built on Capacitor 9, which also hardens how the app serves its own files and network requests.
+
 ## 0.1.0 - 2026-12-08
 
 ### Added
