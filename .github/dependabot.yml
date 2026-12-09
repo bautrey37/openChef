@@ -7,12 +7,13 @@ updates:
       interval: weekly
     commit-message:
       prefix: build(deps)
+    ignore:
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
     groups:
       app:
         patterns: ["*"]
         update-types: [minor, patch]
-      capacitor:
-        patterns: ["@capacitor/*"]
 
   - package-ecosystem: mix
     directory: /server
