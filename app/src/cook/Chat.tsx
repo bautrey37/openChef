@@ -1,5 +1,7 @@
 import { type FormEvent, useEffect, useRef } from 'react'
 import type { Idea } from '../api'
+import { MicButton } from '../dictation/MicButton'
+import { useDictation } from '../dictation/useDictation'
 import { CloseIcon, PencilIcon, PotIcon, SendIcon } from './icons'
 import { duration } from './recipe'
 import type { Message, Outcome } from './session'
@@ -110,6 +112,8 @@ function Receipt({ outcome, onOpen }: { outcome: Outcome; onOpen: () => void }) 
 
 export type Toast = { text: string; action: 'undo' | 'restore' | null }
 
+const MAX_MESSAGE = 2000
+
 type DockProps = {
   draft: string
   placeholder: string
@@ -125,10 +129,16 @@ type DockProps = {
 export function Dock(props: DockProps) {
   const { draft, pending, toast } = props
   const cantSend = pending || !draft.trim()
+  const dictation = useDictation(draft, props.onDraft, MAX_MESSAGE)
+
+  function send(text: string) {
+    dictation.cancel()
+    props.onSend(text)
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!cantSend) props.onSend(draft)
+    if (!cantSend) send(draft)
   }
 
   return (
@@ -149,11 +159,16 @@ export function Dock(props: DockProps) {
       {props.chips.length > 0 && (
         <div className="chips">
           {props.chips.map((chip) => (
-            <button key={chip} type="button" className="chip" disabled={pending} onClick={() => props.onSend(chip)}>
+            <button key={chip} type="button" className="chip" disabled={pending} onClick={() => send(chip)}>
               {chip}
             </button>
           ))}
         </div>
+      )}
+      {dictation.problem && (
+        <p className="status--error" role="alert">
+          {dictation.problem}
+        </p>
       )}
       <form className="composer" onSubmit={submit}>
         <input
@@ -161,9 +176,10 @@ export function Dock(props: DockProps) {
           value={draft}
           placeholder={props.placeholder}
           autoComplete="off"
-          maxLength={2000}
+          maxLength={MAX_MESSAGE}
           onChange={(event) => props.onDraft(event.target.value)}
         />
+        {dictation.supported && <MicButton listening={dictation.listening} onToggle={dictation.toggle} />}
         <button type="submit" className="send" aria-label="Send" disabled={cantSend}>
           <SendIcon size={20} strokeWidth={2.2} />
         </button>
