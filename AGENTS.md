@@ -60,7 +60,3 @@ Commits before `docs: add AGENTS.md` predate this rule.
 ## Code
 
 - No comments that restate the code. The why belongs in the commit message.
-
-## Known warnings
-
-- `phoenix_ecto` 4.7.0 prints a deprecation warning on Elixir 1.20 (`"xref: [exclude: ...]" in your mix.exs file is deprecated`). It comes from the dependency, not this code, and is fixed upstream but not yet released. Bump `phoenix_ecto` once a release after 4.7.0 ships; don't work around it.
