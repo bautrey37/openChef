@@ -17,7 +17,7 @@ The workflow refuses a version that already exists. The workflow's run number be
 
 Open the release on the phone and tap the `.apk`.
 
-The debug APKs that CI builds on every push come zipped and are signed with a new key each time, so they can't update each other. Use them only with `adb install`. They install as a separate app, "openChef Debug", so they sit next to the release without touching its data.
+The debug APKs that CI builds on every push come zipped and are signed with a new key each time, so they can't update each other. Use them only with `adb install`. They install as a separate app, "openChef Test", so they sit next to the release without touching its data.
 
 ## Signing key
 
