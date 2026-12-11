@@ -23,7 +23,7 @@ The pantry is one block of text in three parts. Tap **Add the three headings** t
 
 Leave out amounts and dates. Every recipe request reads the text as you wrote it, so a note like "no fresh herbs this week" works too.
 
-To keep it current, write what changed in the box above the text, such as "bought eggs, used up the spinach", and tap the arrow. Claude proposes the edits part by part: **Apply** saves them, **Discard** leaves the pantry as it was. You can still edit the text yourself.
+To keep it current, write or [dictate](#dictation) what changed in the box above the text, such as "bought eggs, used up the spinach", and tap the arrow. Claude proposes the edits part by part: **Apply** saves them, **Discard** leaves the pantry as it was. You can still edit the text yourself.
 
 <img src="images/pantry-update.webp" width="260" alt="Proposed edits: rice vinegar added to Staples, mushrooms added to Use up and half a lemon taken out">
 
@@ -59,3 +59,9 @@ Tap **Start cooking** to go step by step. The current step shows the ingredients
 Leave the cook view at any time and come back with **Resume at step N**. **Done cooking** at the last step ends it.
 
 <img src="images/cook-view.webp" width="260" alt="The cook view on step 3 of 5, with a running timer">
+
+## Dictation
+
+Tap the microphone next to the pantry box or the chat box and say what you would type. The words appear as you speak; tap the microphone again to stop, then check the text and send it.
+
+Dictation uses the speech recognition of your phone or browser, which may send what you say to Google, Apple or Microsoft to turn it into text. openChef only receives the text. The microphone appears only where speech recognition is available: in the phone app and in browsers such as Chrome, Edge and Safari, but not Firefox.
