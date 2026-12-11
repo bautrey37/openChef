@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Recipe, Turn, TurnRequest } from '../api'
 import { fakeServer, json } from '../test/fakeServer'
 import { casserole } from '../test/recipes'
+import { recognition, stubSpeech } from '../test/speech'
 import { CookScreen } from './CookScreen'
 
 const IDEAS = [
@@ -121,6 +122,23 @@ describe('the Cook tab', () => {
 
     expect(await screen.findByText('When the edges are set.')).toBeInTheDocument()
     expect(screen.getByText('Recipe unchanged')).toBeInTheDocument()
+  })
+
+  it('sends a dictated message without refilling it', async () => {
+    stubSpeech()
+    const requests = cookServer(turn({ reply: 'Three ideas.', ideas: IDEAS }))
+    const user = userEvent.setup()
+    renderCook()
+
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Dictate' }))
+    recognition().hear('something with sweet potatoes')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    recognition().hear('something with sweet potatoes please')
+
+    expect(await screen.findByText('Three ideas.')).toBeInTheDocument()
+    expect(requests[0].message).toBe('something with sweet potatoes')
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('')
   })
 
   it('scales servings and switches units', async () => {
