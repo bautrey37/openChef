@@ -1,0 +1,8 @@
+name: openchef-staging
+
+services:
+  tailscale:
+    hostname: openchef-staging
+
+  server:
+    image: openchef-staging-server
