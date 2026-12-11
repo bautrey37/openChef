@@ -902,6 +902,37 @@ legend.settings-label {
   opacity: 0.5;
 }
 
+.mic {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--tag);
+  color: var(--text);
+}
+
+.mic[aria-pressed='true'] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  animation: mic-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(179, 56, 42, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic[aria-pressed='true'] {
+    animation: none;
+  }
+}
+
 /* Cook: recipe and chat windows */
 
 .cook--workspace {

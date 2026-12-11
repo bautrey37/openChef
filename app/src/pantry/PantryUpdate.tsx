@@ -1,6 +1,8 @@
 import { type FormEvent, useState } from 'react'
 import { ApiError, type Connection, type PantryProposal, isUnauthorized, proposePantry } from '../api'
 import { SendIcon } from '../cook/icons'
+import { MicButton } from '../dictation/MicButton'
+import { useDictation } from '../dictation/useDictation'
 import { type PantryChange, type PantryEdits, pantryEdits } from './text'
 
 type Props = {
@@ -12,6 +14,8 @@ type Props = {
 }
 
 type Proposal = PantryProposal & { base: string }
+
+const MAX_NOTE = 2000
 
 const PART_LABEL: Record<PantryChange['part'], string> = {
   staples: 'Staples',
@@ -45,11 +49,13 @@ export function PantryUpdate({ connection, text, saving, onApply, onUnauthorized
   const [error, setError] = useState<string | null>(null)
   const [proposal, setProposal] = useState<Proposal | null>(null)
   const shown = proposal?.base === text ? proposal : null
+  const dictation = useDictation(note, setNote, MAX_NOTE)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const message = note.trim()
     if (!message || pending) return
+    dictation.cancel()
     setPending(true)
     setError(null)
     setProposal(null)
@@ -75,19 +81,20 @@ export function PantryUpdate({ connection, text, saving, onApply, onUnauthorized
         <input
           aria-label="What changed"
           value={note}
-          placeholder="Bought eggs, used up the spinach"
+          placeholder="Bought eggs, used the lemon"
           autoComplete="off"
-          maxLength={2000}
+          maxLength={MAX_NOTE}
           onChange={(event) => setNote(event.target.value)}
         />
+        {dictation.supported && <MicButton listening={dictation.listening} onToggle={dictation.toggle} />}
         <button type="submit" className="send" aria-label="Propose changes" disabled={pending || !note.trim()}>
           <SendIcon size={20} strokeWidth={2.2} />
         </button>
       </form>
       {pending && <p className="muted">Working out the changes…</p>}
-      {error && (
+      {(error ?? dictation.problem) && (
         <p className="status--error" role="alert">
-          {error}
+          {error ?? dictation.problem}
         </p>
       )}
       {shown && (

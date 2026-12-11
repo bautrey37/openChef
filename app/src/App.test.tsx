@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { fakeServer, headersOf, json } from './test/fakeServer'
+import { recognition, stubSpeech } from './test/speech'
 
 const stored = vi.hoisted(() => new Map<string, string>())
 
@@ -214,6 +215,24 @@ describe('the pantry', () => {
       await user.type(screen.getByLabelText('Pantry text'), ', kale')
 
       expect(screen.queryByText('Added eggs.')).not.toBeInTheDocument()
+    })
+
+    it('takes a dictated note and stops listening once sent', async () => {
+      stubSpeech()
+      const sent = serve(() => json({ text: after, reply: 'Added eggs.' }))
+      render(<App requireServer={false} />)
+      const user = await openPantry()
+
+      await user.click(await screen.findByRole('button', { name: 'Dictate' }))
+      recognition().hear('bought eggs')
+      expect(screen.getByLabelText('What changed')).toHaveValue('bought eggs')
+      await user.click(screen.getByRole('button', { name: 'Propose changes' }))
+      recognition().hear('bought eggs and milk')
+
+      expect(await screen.findByText('Added eggs.')).toBeInTheDocument()
+      expect(sent.proposal).toEqual({ text: before, note: 'bought eggs' })
+      expect(screen.getByLabelText('What changed')).toHaveValue('bought eggs')
+      expect(screen.getByRole('button', { name: 'Dictate' })).toHaveAttribute('aria-pressed', 'false')
     })
 
     it('says why the note was not sent', async () => {
