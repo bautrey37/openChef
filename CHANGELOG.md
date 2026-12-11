@@ -2,6 +2,23 @@
 
 What changed in each openChef release, newest first. Each entry is written when its release is cut; see [docs/releasing.md](docs/releasing.md).
 
+## 0.1.2 - 2026-12-11
+
+Update your server along with the app: pantry notes need the new server. Run `git pull`, then `docker compose up -d --build`.
+
+### Added
+
+- **Pantry notes:** write or dictate what changed, such as "bought eggs, used up the spinach", and Claude proposes the edits. Nothing changes until you tap **Apply**.
+- **Dictation** in the pantry and chat boxes, using your phone's or browser's speech recognition. Not available in Firefox.
+
+### Changed
+
+- **Thinking indicator** now pulses, so a long answer doesn't look stuck.
+
+### Fixed
+
+- **Server:** Erlang/OTP and several dependencies updated for security fixes.
+
 ## 0.1.1 - 2026-12-09
 
 ### Changed
