@@ -2,6 +2,12 @@
 
 What changed in each openChef release, newest first. Each entry is written when its release is cut; see [docs/releasing.md](docs/releasing.md).
 
+## 0.1.3 - 2026-12-12
+
+### Fixed
+
+- **App icon:** the openChef pot replaces the placeholder icon, and the launch screen shows it too.
+
 ## 0.1.2 - 2026-12-11
 
 Update your server along with the app: pantry notes need the new server. Run `git pull`, then `docker compose up -d --build`.
