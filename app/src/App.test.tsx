@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { goBack } from './back'
 import { fakeServer, headersOf, json } from './test/fakeServer'
 import { recognition, stubSpeech } from './test/speech'
 
@@ -287,6 +288,21 @@ describe('the pantry', () => {
       act(() => finishSave())
       await waitFor(() => expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled())
     })
+  })
+
+  it('goes back to Cook with the back gesture', async () => {
+    fakeServer({
+      'POST /api/session/refresh': () => token('t2'),
+      'GET /api/pantry': () => pantry('rice'),
+    })
+    render(<App requireServer={false} />)
+    await openPantry()
+    await screen.findByLabelText('Pantry text')
+
+    act(() => void goBack())
+
+    expect(screen.getByRole('button', { name: 'Cook' })).toHaveAttribute('aria-current', 'page')
+    expect(goBack()).toBe(false)
   })
 
   it('shows why the server refused the text', async () => {

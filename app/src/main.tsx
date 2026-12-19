@@ -5,7 +5,10 @@ import '@fontsource/figtree/400.css'
 import '@fontsource/figtree/600.css'
 import '@fontsource/figtree/700.css'
 import App from './App'
+import { listenForBack } from './back'
 import './index.css'
+
+listenForBack()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

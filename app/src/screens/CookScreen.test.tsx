@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Recipe, Turn, TurnRequest } from '../api'
+import { goBack } from '../back'
 import { fakeServer, json } from '../test/fakeServer'
 import { casserole } from '../test/recipes'
 import { recognition, stubSpeech } from '../test/speech'
@@ -253,6 +254,20 @@ describe('the Cook tab', () => {
     await user.click(await screen.findByRole('button', { name: 'Recipe, has changes' }))
 
     expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
+  })
+
+  it('goes back to the recipe from the chat and from cook mode', async () => {
+    cookServer(turn({ recipe: casserole() }))
+    const user = await openCasserole()
+
+    await user.click(screen.getByRole('button', { name: 'Chat' }))
+    act(() => void goBack())
+    expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Start cooking' }))
+    act(() => void goBack())
+    expect(screen.getByRole('button', { name: 'Start cooking' })).toBeInTheDocument()
+    expect(goBack()).toBe(false)
   })
 
   it('starts over and can bring the recipe back', async () => {
