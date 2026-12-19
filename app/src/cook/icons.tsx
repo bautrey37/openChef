@@ -52,3 +52,10 @@ export const TimerIcon = icon(
 )
 export const PencilIcon = icon(<path d="M4 20h4L19 9l-4-4L4 16z" />)
 export const CheckIcon = icon(<path d="M5 12.5l4.5 4.5L19 7.5" />)
+export const ChatIcon = icon(<path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z" />)
+export const RecipeIcon = icon(
+  <>
+    <path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+    <path d="M9 8h6M9 12h6M9 16h4" />
+  </>,
+)

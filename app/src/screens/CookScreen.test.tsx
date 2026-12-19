@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Recipe, Turn, TurnRequest } from '../api'
@@ -60,6 +60,8 @@ async function openCasserole() {
   await screen.findByRole('heading', { name: 'Sweet potato casserole with pecan topping' })
   return user
 }
+
+const onPhone = () => vi.stubGlobal('matchMedia', () => ({ matches: false }))
 
 beforeEach(() => localStorage.clear())
 
@@ -219,10 +221,25 @@ describe('the Cook tab', () => {
     ).toBeInTheDocument()
   })
 
+  it('flags a change made from the chat until the recipe is shown', async () => {
+    cookServer(
+      turn({ recipe: casserole() }),
+      turn({ reply: 'Swapped the pecans for oats.', recipe: withOats() }),
+    )
+    const user = await openCasserole()
+
+    await user.click(screen.getByRole('button', { name: 'Chat' }))
+    await say(user, 'No pecans')
+    await user.click(await screen.findByRole('button', { name: 'Recipe, has changes' }))
+
+    expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
+  })
+
   it('starts over and can bring the recipe back', async () => {
     cookServer(turn({ recipe: casserole() }))
     const user = await openCasserole()
 
+    await user.click(screen.getByRole('button', { name: 'Chat' }))
     await user.click(screen.getByRole('button', { name: 'Start over' }))
 
     expect(screen.getByRole('button', { name: 'What can I cook tonight?' })).toBeInTheDocument()
@@ -231,5 +248,27 @@ describe('the Cook tab', () => {
     expect(
       screen.getByRole('heading', { name: 'Sweet potato casserole with pecan topping' }),
     ).toBeInTheDocument()
+  })
+
+  it('swipes sideways between the recipe and the chat', async () => {
+    onPhone()
+    cookServer(turn({ recipe: casserole() }))
+    await openCasserole()
+    const title = screen.getByRole('heading', { name: 'Sweet potato casserole with pecan topping' })
+    const panes = title.closest('.cook__panes')!
+    const drag = (dx: number, dy: number) => {
+      fireEvent.touchStart(panes, { touches: [{ clientX: 200, clientY: 300 }] })
+      fireEvent.touchMove(panes, { touches: [{ clientX: 200 + dx, clientY: 300 + dy }] })
+      fireEvent.touchEnd(panes, { changedTouches: [{ clientX: 200 + dx, clientY: 300 + dy }] })
+    }
+
+    drag(-20, -150)
+    expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
+
+    drag(-150, 10)
+    expect(screen.getByRole('button', { name: 'Recipe' })).toBeInTheDocument()
+
+    drag(150, 10)
+    expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
   })
 })

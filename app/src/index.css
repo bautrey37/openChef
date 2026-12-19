@@ -925,74 +925,73 @@ legend.settings-label {
   max-width: none;
 }
 
-.cook__bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 8px 6px 12px;
-}
-
-.switch {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--border);
-}
-
-.switch button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  border: 0;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.switch button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-soft);
-}
-
-.switch__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--marker);
-  box-shadow: 0 0 0 1px var(--marker-text);
-}
-
 .cook__panes {
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: column;
+  overflow: hidden;
 }
 
 .cook__pane {
-  flex: 1;
+  flex: none;
+  width: 100%;
   min-height: 0;
   overflow-y: auto;
 }
 
 .cook__pane--recipe {
-  padding: 6px 10px 14px;
+  padding: 10px 10px 14px;
 }
 
 .cook__pane--chat {
   padding: 14px 16px;
 }
 
-.cook--workspace[data-view='recipe'] .cook__pane--chat,
-.cook--workspace[data-view='chat'] .cook__pane--recipe {
-  display: none;
+@media (max-width: 899px) {
+  .cook__pane {
+    transform: translateX(calc(var(--drag, 0px) - var(--at, 0) * 100%));
+  }
+
+  .cook--chat .cook__panes {
+    --at: 1;
+  }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .cook__panes:not([data-dragging]) > .cook__pane {
+    transition: transform var(--settle, 0.25s) cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.cook__start-over {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.view-toggle {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--tag);
+  color: var(--text);
+}
+
+.view-toggle__dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--marker);
+  box-shadow: 0 0 0 1px var(--marker-text);
 }
 
 
@@ -1450,30 +1449,18 @@ legend.settings-label {
   .cook--workspace {
     display: grid;
     grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
-      'bar recipe'
       'chat recipe'
       'dock recipe';
   }
 
-  .cook__bar {
-    grid-area: bar;
-    justify-content: flex-end;
-    border-right: 1px solid var(--border);
-  }
-
-  .switch {
+  .view-toggle {
     display: none;
   }
 
   .cook__panes {
     display: contents;
-  }
-
-  .cook--workspace[data-view] .cook__pane--chat,
-  .cook--workspace[data-view] .cook__pane--recipe {
-    display: block;
   }
 
   .cook__pane--chat {

@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { ApiError, type Connection, type Idea, isUnauthorized, takeTurn } from '../api'
 import { Dock, Messages, type Toast } from '../cook/Chat'
 import { CookMode } from '../cook/CookMode'
+import { ChatIcon, RecipeIcon } from '../cook/icons'
 import { display, type Units } from '../cook/recipe'
 import { RecipeCard } from '../cook/RecipeCard'
 import {
@@ -22,6 +24,8 @@ type Props = {
 }
 
 const STARTERS = ['What can I cook tonight?', 'Something quick', 'Use up what needs using']
+
+type View = 'recipe' | 'chat'
 
 function turnErrorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return "Not sent. Can't reach the server."
@@ -44,7 +48,7 @@ function turnErrorMessage(error: unknown) {
 
 export function CookScreen({ connection, onUnauthorized }: Props) {
   const [session, setSession] = useState<Session>(loadSession)
-  const [view, setView] = useState<'recipe' | 'chat'>('recipe')
+  const [view, setView] = useState<View>('recipe')
   const [draft, setDraft] = useState('')
   const [pending, setPending] = useState(false)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -53,9 +57,85 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   const latest = useRef(session)
   const discarded = useRef<Session | null>(null)
   const viewRef = useRef(view)
-  useEffect(() => {
+  useLayoutEffect(() => {
     viewRef.current = view
   }, [view])
+  const show = useCallback((next: View) => {
+    setView(next)
+    if (next === 'recipe') setRecipeDot(false)
+  }, [])
+
+  const attachPanes = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) return
+      const element = node
+      type Drag = { x: number; y: number; dx: number; velocity: number; at: number; horizontal?: boolean }
+      let drag: Drag | null = null
+
+      function start(event: TouchEvent) {
+        const touch = event.touches[0]
+        const onChips = event.target instanceof Element && event.target.closest('.chips')
+        drag =
+          event.touches.length === 1 && !onChips && !window.matchMedia('(min-width: 900px)').matches
+            ? { x: touch.clientX, y: touch.clientY, dx: 0, velocity: 0, at: event.timeStamp }
+            : null
+      }
+
+      function move(event: TouchEvent) {
+        if (!drag) return
+        const touch = event.touches[0]
+        const dx = touch.clientX - drag.x
+        if (drag.horizontal === undefined) {
+          const dy = touch.clientY - drag.y
+          if (Math.hypot(dx, dy) < 8) return
+          drag.horizontal = Math.abs(dx) > Math.abs(dy)
+          if (drag.horizontal) element.dataset.dragging = ''
+        }
+        if (!drag.horizontal) return
+        event.preventDefault()
+        const width = element.clientWidth
+        const [min, max] = viewRef.current === 'chat' ? [0, width] : [-width, 0]
+        const offset = dx < min ? min + (dx - min) / 4 : dx > max ? max + (dx - max) / 4 : dx
+        drag.velocity = (offset - drag.dx) / Math.max(1, event.timeStamp - drag.at)
+        drag.dx = offset
+        drag.at = event.timeStamp
+        element.style.setProperty('--drag', `${offset}px`)
+      }
+
+      function end() {
+        const done = drag
+        drag = null
+        if (!done?.horizontal) return
+        const width = element.clientWidth
+        const toward = viewRef.current === 'chat' ? 1 : -1
+        const moved = Math.min(1, (done.dx * toward) / width)
+        const switching = moved > 1 / 3 || done.velocity * toward > 0.3
+        const left = switching ? 1 - moved : Math.abs(moved)
+        element.style.setProperty('--settle', `${Math.round(Math.min(250, Math.max(120, left * 300)))}ms`)
+        delete element.dataset.dragging
+        element.style.removeProperty('--drag')
+        if (switching) flushSync(() => show(viewRef.current === 'chat' ? 'recipe' : 'chat'))
+      }
+
+      function settled() {
+        element.style.removeProperty('--settle')
+      }
+
+      element.addEventListener('touchstart', start, { passive: true })
+      element.addEventListener('touchmove', move, { passive: false })
+      element.addEventListener('touchend', end)
+      element.addEventListener('touchcancel', end)
+      element.addEventListener('transitionend', settled)
+      return () => {
+        element.removeEventListener('touchstart', start)
+        element.removeEventListener('touchmove', move)
+        element.removeEventListener('touchend', end)
+        element.removeEventListener('touchcancel', end)
+        element.removeEventListener('transitionend', settled)
+      }
+    },
+    [show],
+  )
 
   const update = useCallback((change: (current: Session) => Session) => {
     latest.current = change(latest.current)
@@ -106,7 +186,7 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
         outcome?.role === 'assistant' &&
         (outcome.outcome.kind === 'opened' || outcome.outcome.kind === 'updated')
 
-      if (changed && !hadRecipe) setView('recipe')
+      if (changed && !hadRecipe) show('recipe')
       if (changed && hadRecipe && viewRef.current === 'chat') setRecipeDot(true)
       if (changed && (viewRef.current === 'recipe' || !hadRecipe)) {
         setToast({ text: turn.reply, action: hadRecipe ? 'undo' : null })
@@ -133,8 +213,7 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
     discarded.current = latest.current
     update((s) => emptySession(s.units))
     setToast({ text: 'Started over.', action: 'restore' })
-    setView('recipe')
-    setRecipeDot(false)
+    show('recipe')
   }
 
   function handleToastAction() {
@@ -159,10 +238,6 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
 
   const pick = (idea: Idea) => send(`Let's make this one: ${idea.title}`)
   const retry = (text: string) => send(text)
-  const showRecipe = () => {
-    setView('recipe')
-    setRecipeDot(false)
-  }
 
   const { recipe, before, units } = session
   const servings = shownServings(session)
@@ -173,8 +248,25 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   )
 
   const chips = session.messages.length === 0 ? STARTERS : session.suggestions
+  const toggle =
+    view === 'chat' ? (
+      <button
+        type="button"
+        className="view-toggle"
+        aria-label={recipeDot ? 'Recipe, has changes' : 'Recipe'}
+        onClick={() => show('recipe')}
+      >
+        <RecipeIcon size={22} />
+        {recipeDot && <span className="view-toggle__dot" />}
+      </button>
+    ) : (
+      <button type="button" className="view-toggle" aria-label="Chat" onClick={() => show('chat')}>
+        <ChatIcon size={22} />
+      </button>
+    )
   const dock = (
     <Dock
+      lead={now && toggle}
       draft={draft}
       placeholder={recipe ? 'Change anything, or ask' : 'Ask for anything'}
       chips={chips}
@@ -190,9 +282,8 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
     <Messages
       messages={session.messages}
       pending={pending}
-      shown={!session.recipe || view === 'chat'}
       onPick={pick}
-      onOpenRecipe={showRecipe}
+      onOpenRecipe={() => show('recipe')}
       onRetry={retry}
     />
   )
@@ -228,32 +319,8 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
 
   const setUnits = (next: Units) => update((s) => ({ ...s, units: next }))
   return (
-    <main className="cook cook--workspace" data-view={view}>
-      <header className="cook__bar">
-        <div role="group" aria-label="Window" className="switch">
-          <button type="button" aria-pressed={view === 'recipe'} onClick={showRecipe}>
-            Recipe
-            {recipeDot && view === 'chat' && (
-              <>
-                <span aria-hidden="true" className="switch__dot" />
-                <span className="visually-hidden">has changes</span>
-              </>
-            )}
-          </button>
-          <button type="button" aria-pressed={view === 'chat'} onClick={() => setView('chat')}>
-            Chat
-          </button>
-        </div>
-        <button
-          type="button"
-          className="text-button text-button--muted"
-          disabled={pending}
-          onClick={startOver}
-        >
-          Start over
-        </button>
-      </header>
-      <div className="cook__panes">
+    <main className={view === 'chat' ? 'cook cook--workspace cook--chat' : 'cook cook--workspace'}>
+      <div ref={attachPanes} className="cook__panes">
         <div className="cook__pane cook__pane--recipe">
           <RecipeCard
             recipe={recipe}
@@ -274,7 +341,19 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
             onTimer={setTimer}
           />
         </div>
-        <div className="cook__pane cook__pane--chat">{messages}</div>
+        <div className="cook__pane cook__pane--chat">
+          {messages}
+          <div className="cook__start-over">
+            <button
+              type="button"
+              className="text-button text-button--muted"
+              disabled={pending}
+              onClick={startOver}
+            >
+              Start over
+            </button>
+          </div>
+        </div>
       </div>
       {dock}
     </main>
