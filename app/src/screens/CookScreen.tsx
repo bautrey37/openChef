@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ApiError, type Connection, type Idea, isUnauthorized, takeTurn } from '../api'
+import { useBack } from '../back'
 import { Dock, Messages, type Toast } from '../cook/Chat'
 import { CookMode } from '../cook/CookMode'
 import { ChatIcon, RecipeIcon } from '../cook/icons'
@@ -247,6 +248,9 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
     [before, servings, units],
   )
 
+  const cooking = session.cooking && now !== null && now.steps.length > 0
+  useBack(now !== null && !cooking && view === 'chat', () => show('recipe'))
+
   const chips = session.messages.length === 0 ? STARTERS : session.suggestions
   const toggle =
     view === 'chat' ? (
@@ -297,7 +301,7 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
     )
   }
 
-  if (session.cooking && now.steps.length > 0) {
+  if (cooking) {
     return (
       <CookMode
         now={now}

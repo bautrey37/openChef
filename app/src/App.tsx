@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
+import { useBack } from './back'
 import { clearSession } from './cook/session'
 import { CookScreen } from './screens/CookScreen'
 import { LoginScreen } from './screens/LoginScreen'
@@ -77,6 +78,8 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
     setTab(next)
     setOpened((current) => (current.has(next) ? current : new Set([...current, next])))
   }
+
+  useBack(state.status === 'signedIn' && tab !== 'cook', () => setTab('cook'))
 
   switch (state.status) {
     case 'loading':

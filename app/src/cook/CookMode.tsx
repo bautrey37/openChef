@@ -1,4 +1,5 @@
 import { type TouchEvent, useEffect, useRef, useState } from 'react'
+import { useBack } from '../back'
 import { BackIcon, CheckIcon } from './icons'
 import { type Display, type Row, duration } from './recipe'
 import type { Timer } from './session'
@@ -56,6 +57,7 @@ export function CookMode({ now, servings, unitsLabel, step, timers, clock, ...pr
   const currentStep = useRef<HTMLLIElement>(null)
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   useWakeLock()
+  useBack(true, props.onBack)
 
   const total = now.steps.length
   const current = Math.min(step, total - 1)
