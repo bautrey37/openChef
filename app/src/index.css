@@ -590,27 +590,6 @@ legend.settings-label {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
-.cook__intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 18px 10px;
-}
-
-.cook__useup {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.cook__useup .pill {
-  padding: 2px 10px;
-  font-size: 0.875rem;
-}
-
 .cook__scroll {
   flex: 1;
   min-height: 0;

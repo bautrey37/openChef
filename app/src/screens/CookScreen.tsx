@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, type Connection, type Idea, getPantry, isUnauthorized, takeTurn } from '../api'
+import { ApiError, type Connection, type Idea, isUnauthorized, takeTurn } from '../api'
 import { Dock, Messages, type Toast } from '../cook/Chat'
 import { CookMode } from '../cook/CookMode'
 import { display, type Units } from '../cook/recipe'
 import { RecipeCard } from '../cook/RecipeCard'
-import { pantryParts } from '../pantry/text'
 import {
   type Session,
   applyTurn,
@@ -19,7 +18,6 @@ import {
 
 type Props = {
   connection: Connection
-  active: boolean
   onUnauthorized: () => void
 }
 
@@ -44,14 +42,13 @@ function turnErrorMessage(error: unknown) {
   }
 }
 
-export function CookScreen({ connection, active, onUnauthorized }: Props) {
+export function CookScreen({ connection, onUnauthorized }: Props) {
   const [session, setSession] = useState<Session>(loadSession)
   const [view, setView] = useState<'recipe' | 'chat'>('recipe')
   const [draft, setDraft] = useState('')
   const [pending, setPending] = useState(false)
   const [toast, setToast] = useState<Toast | null>(null)
   const [recipeDot, setRecipeDot] = useState(false)
-  const [useUp, setUseUp] = useState<string[]>([])
   const [clock, setClock] = useState(() => Date.now())
   const latest = useRef(session)
   const discarded = useRef<Session | null>(null)
@@ -66,18 +63,6 @@ export function CookScreen({ connection, active, onUnauthorized }: Props) {
   }, [])
 
   useEffect(() => saveSession(session), [session])
-
-  useEffect(() => {
-    if (!active) return
-    let current = true
-    getPantry(connection).then(
-      (pantry) => current && setUseUp(pantryParts(pantry.text).useUp.slice(0, 4)),
-      () => undefined,
-    )
-    return () => {
-      current = false
-    }
-  }, [active, connection])
 
   const timerCount = Object.keys(session.timers).length
   useEffect(() => {
@@ -215,22 +200,6 @@ export function CookScreen({ connection, active, onUnauthorized }: Props) {
   if (!recipe || !now) {
     return (
       <main className="cook">
-        <header className="cook__intro">
-          <h1>What can I cook?</h1>
-          {session.messages.length === 0 && (
-            <p className="muted">Ask for ideas or name a dish. Recipes start from your pantry.</p>
-          )}
-          {useUp.length > 0 && (
-            <p className="cook__useup">
-              Use up first
-              {useUp.map((item) => (
-                <span key={item} className="pill pill--useup">
-                  {item}
-                </span>
-              ))}
-            </p>
-          )}
-        </header>
         <div className="cook__scroll">{messages}</div>
         {dock}
       </main>

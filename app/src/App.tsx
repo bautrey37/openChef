@@ -97,11 +97,7 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
       return (
         <div className="shell">
           <div className="shell__view" hidden={tab !== 'cook'}>
-            <CookScreen
-              connection={state.connection}
-              active={tab === 'cook'}
-              onUnauthorized={signOut}
-            />
+            <CookScreen connection={state.connection} onUnauthorized={signOut} />
           </div>
           {opened.has('pantry') && (
             <div className="shell__view" hidden={tab !== 'pantry'}>
