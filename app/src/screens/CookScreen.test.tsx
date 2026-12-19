@@ -37,7 +37,6 @@ function withOats(): Recipe {
 function cookServer(...replies: (Turn | Response)[]) {
   const requests: TurnRequest[] = []
   fakeServer({
-    'GET /api/pantry': () => json({ text: 'Use up\nsweet potatoes', updated_at: null }),
     'POST /api/cook/turns': (init) => {
       requests.push(JSON.parse(init.body as string))
       const reply = replies.shift()
@@ -48,7 +47,7 @@ function cookServer(...replies: (Turn | Response)[]) {
 }
 
 const renderCook = () =>
-  render(<CookScreen connection={{ server: '', token: 't' }} active onUnauthorized={vi.fn()} />)
+  render(<CookScreen connection={{ server: '', token: 't' }} onUnauthorized={vi.fn()} />)
 
 async function say(user: ReturnType<typeof userEvent.setup>, text: string) {
   await user.type(screen.getByRole('textbox', { name: 'Message' }), `${text}{Enter}`)
@@ -73,7 +72,6 @@ describe('the Cook tab', () => {
     const user = userEvent.setup()
     renderCook()
 
-    expect(await screen.findByText('sweet potatoes')).toBeInTheDocument()
     await say(user, 'A Thanksgiving side')
     await user.click(await screen.findByRole('button', { name: /Sweet potato casserole/ }))
 
@@ -227,7 +225,7 @@ describe('the Cook tab', () => {
 
     await user.click(screen.getByRole('button', { name: 'Start over' }))
 
-    expect(screen.getByRole('heading', { name: 'What can I cook?' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'What can I cook tonight?' })).toBeInTheDocument()
     await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
 
     expect(

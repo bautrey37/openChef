@@ -45,12 +45,12 @@ describe('logging in', () => {
   }
 
   it('opens the Cook tab and stores the token', async () => {
-    fakeServer({ 'POST /api/session/tailscale': () => token('t1', 201), 'GET /api/pantry': () => pantry('rice') })
+    fakeServer({ 'POST /api/session/tailscale': () => token('t1', 201) })
     render(<App requireServer={false} />)
 
     await logIn()
 
-    expect(await screen.findByRole('heading', { name: 'What can I cook?' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'What can I cook tonight?' })).toBeInTheDocument()
     expect(stored.get('token')).toBe('t1')
   })
 
@@ -76,13 +76,12 @@ describe('logging in', () => {
   it('remembers the server address', async () => {
     const fetch = fakeServer({
       'POST /api/session/tailscale': () => token('t1', 201),
-      'GET /api/pantry': () => pantry(''),
     })
     render(<App requireServer />)
 
     await logIn('https://kitchen.example.ts.net')
 
-    await screen.findByRole('heading', { name: 'What can I cook?' })
+    await screen.findByRole('button', { name: 'What can I cook tonight?' })
     expect(stored.get('server')).toBe('https://kitchen.example.ts.net')
     expect(fetch.mock.calls[0][0]).toBe('https://kitchen.example.ts.net/api/session/tailscale')
   })
@@ -326,7 +325,6 @@ describe('the pantry', () => {
   it('logs out', async () => {
     const fetch = fakeServer({
       'POST /api/session/refresh': () => token('t2'),
-      'GET /api/pantry': () => pantry('rice'),
       'GET /api/settings': () => json(DEFAULT_SETTINGS),
       'DELETE /api/session': () => new Response(null, { status: 204 }),
     })
