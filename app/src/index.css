@@ -450,6 +450,10 @@ textarea::placeholder {
   padding-bottom: 16px;
 }
 
+.shell:has(> .shell__view:not([hidden]) .cook-mode) .tabbar {
+  display: none;
+}
+
 .tabbar {
   display: flex;
   border-top: 1px solid var(--border);
@@ -1423,13 +1427,26 @@ legend.settings-label {
 .cook-mode__footer {
   display: flex;
   gap: 10px;
-  padding: 10px 12px 16px;
+  padding: 10px 12px calc(env(safe-area-inset-bottom) + 12px);
   border-top: 1px solid var(--border);
 }
 
-.cook-mode__footer .button {
+.cook-mode__footer > button {
   flex: 1;
   min-height: 52px;
+}
+
+.cook-mode__footer .cook-mode__previous {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  padding: 0;
+}
+
+.cook-mode__footer .soft-button {
+  border-radius: 14px;
 }
 
 .cook-mode__footer .button--primary {
