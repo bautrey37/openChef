@@ -77,20 +77,6 @@ export function PantryUpdate({ connection, text, saving, onApply, onUnauthorized
 
   return (
     <section className="pantry-update" aria-label="Update the pantry">
-      <form className="composer" onSubmit={submit}>
-        <input
-          aria-label="What changed"
-          value={note}
-          placeholder="Bought eggs, used the lemon"
-          autoComplete="off"
-          maxLength={MAX_NOTE}
-          onChange={(event) => setNote(event.target.value)}
-        />
-        {dictation.supported && <MicButton listening={dictation.listening} onToggle={dictation.toggle} />}
-        <button type="submit" className="send" aria-label="Propose changes" disabled={pending || !note.trim()}>
-          <SendIcon size={20} strokeWidth={2.2} />
-        </button>
-      </form>
       {pending && <p className="muted">Working out the changes…</p>}
       {(error ?? dictation.problem) && (
         <p className="status--error" role="alert">
@@ -106,6 +92,20 @@ export function PantryUpdate({ connection, text, saving, onApply, onUnauthorized
           onDiscard={() => setProposal(null)}
         />
       )}
+      <form className="composer" onSubmit={submit}>
+        <input
+          aria-label="What changed"
+          value={note}
+          placeholder="Bought eggs, used the lemon"
+          autoComplete="off"
+          maxLength={MAX_NOTE}
+          onChange={(event) => setNote(event.target.value)}
+        />
+        {dictation.supported && <MicButton listening={dictation.listening} onToggle={dictation.toggle} />}
+        <button type="submit" className="send" aria-label="Propose changes" disabled={pending || !note.trim()}>
+          <SendIcon size={20} strokeWidth={2.2} />
+        </button>
+      </form>
     </section>
   )
 }

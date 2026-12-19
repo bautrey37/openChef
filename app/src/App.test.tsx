@@ -133,9 +133,8 @@ describe('the pantry', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument())
     expect(body).toEqual({ text: 'rice, oats' })
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
   describe('updated from a note', () => {
@@ -180,7 +179,7 @@ describe('the pantry', () => {
 
       await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'))
+      await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument())
       expect(sent.saved).toEqual({ text: after })
       expect(screen.getByLabelText('Pantry text')).toHaveValue(after)
       expect(screen.getByLabelText('What changed')).toHaveValue('')
