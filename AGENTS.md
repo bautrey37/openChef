@@ -12,6 +12,7 @@ Write the name as openChef in prose and UI, even at the start of a sentence. Cod
 - `compose.yaml`, `server/Dockerfile` and `tailscale/serve.json`: the self-hosted server, its Postgres and a Tailscale container that serves it over HTTPS, as project `openchef-prod` so it never shares containers or volumes with the dev stack. The image builds from the repo root, because it includes `app/`.
 - `.github/workflows/ci.yml`: server checks, app checks and a debug APK artifact. On `main` it also pushes the server image to `ghcr.io/bautrey37/openchef-server` as `latest` and the commit SHA.
 - `.github/workflows/release.yml`: run by hand for each release; builds a signed APK and publishes it as release `v<version>`. Signing, secrets and the `CHANGELOG.md` entry: `docs/releasing.md`.
+- `openspec/`: [OpenSpec](https://github.com/Fission-AI/OpenSpec) specs (`specs/`) and planned changes (`changes/`).
 
 ## Setup
 
@@ -36,6 +37,15 @@ cd app && pnpm lint && pnpm test && pnpm build
 Single test: `mix test path/to/file_test.exs:12` in `server/`, `pnpm test src/App.test.tsx -t "saves edits"` in `app/`.
 
 Fix failing tests; never skip them.
+
+## Specs
+
+A feature that takes more than one session is planned as an OpenSpec change in `openspec/changes/<change>/`: `proposal.md` says why, `specs/` what the app must do, `design.md` how, and `tasks.md` is the checklist. Install the CLI with `npm install -g @fission-ai/openspec`.
+
+- To work on a change, read its proposal, design and specs, then continue from the first unticked task in `tasks.md`.
+- Tick a task in the commit that finishes it, so the next session knows where to start.
+- After editing a change, run `openspec validate <change> --strict`.
+- Once a change is built and merged, `openspec archive <change>` merges its specs into `openspec/specs/`.
 
 ## Commits
 

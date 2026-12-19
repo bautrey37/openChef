@@ -2,3 +2,4 @@
 *.jks
 *.keystore
 .env
+!/openspec/
