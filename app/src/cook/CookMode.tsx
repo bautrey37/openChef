@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type TouchEvent, useEffect, useRef, useState } from 'react'
 import { BackIcon, CheckIcon } from './icons'
 import { type Display, type Row, duration } from './recipe'
 import type { Timer } from './session'
@@ -54,6 +54,7 @@ function usesFor(now: Display, keys: string[]): { label: string; rows: Row[] } |
 export function CookMode({ now, servings, unitsLabel, step, timers, clock, ...props }: Props) {
   const [showIngredients, setShowIngredients] = useState(false)
   const currentStep = useRef<HTMLLIElement>(null)
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
   useWakeLock()
 
   const total = now.steps.length
@@ -63,6 +64,23 @@ export function CookMode({ now, servings, unitsLabel, step, timers, clock, ...pr
   useEffect(() => {
     currentStep.current?.scrollIntoView?.({ block: 'nearest' })
   }, [current, showIngredients])
+
+  function handleTouchStart(event: TouchEvent) {
+    const touch = event.touches[0]
+    swipeStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+  }
+
+  function handleTouchEnd(event: TouchEvent) {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start || showIngredients) return
+    const touch = event.changedTouches[0]
+    const dx = touch.clientX - start.x
+    const dy = touch.clientY - start.y
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return
+    if (dx < 0 && !atEnd) props.onStep(current + 1)
+    if (dx > 0 && current > 0) props.onStep(current - 1)
+  }
 
   return (
     <main className="cook-mode">
@@ -77,21 +95,13 @@ export function CookMode({ now, servings, unitsLabel, step, timers, clock, ...pr
               Step {current + 1} of {total}
             </span>
           </div>
-          <button
-            type="button"
-            className={showIngredients ? 'soft-button soft-button--on' : 'soft-button'}
-            aria-pressed={showIngredients}
-            onClick={() => setShowIngredients((shown) => !shown)}
-          >
-            Ingredients
-          </button>
         </div>
         <div className="progress" aria-hidden="true">
           <div className="progress__fill" style={{ width: `${((current + 1) / total) * 100}%` }} />
         </div>
       </header>
 
-      <div className="cook-mode__body">
+      <div className="cook-mode__body" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         {showIngredients ? (
           <section className="card cook-mode__ingredients" aria-label="Ingredients">
             <p className="muted">
@@ -172,11 +182,20 @@ export function CookMode({ now, servings, unitsLabel, step, timers, clock, ...pr
       <footer className="cook-mode__footer">
         <button
           type="button"
-          className="button"
+          className="button cook-mode__previous"
+          aria-label="Previous step"
           disabled={current === 0}
           onClick={() => props.onStep(current - 1)}
         >
-          Previous
+          <BackIcon size={22} />
+        </button>
+        <button
+          type="button"
+          className={showIngredients ? 'soft-button soft-button--on' : 'soft-button'}
+          aria-pressed={showIngredients}
+          onClick={() => setShowIngredients((shown) => !shown)}
+        >
+          Ingredients
         </button>
         {atEnd ? (
           <button type="button" className="button button--primary" onClick={props.onDone}>

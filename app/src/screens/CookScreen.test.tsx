@@ -63,6 +63,11 @@ async function openCasserole() {
 
 const onPhone = () => vi.stubGlobal('matchMedia', () => ({ matches: false }))
 
+function swipe(element: Element, dx: number) {
+  fireEvent.touchStart(element, { touches: [{ clientX: 200, clientY: 300 }] })
+  fireEvent.touchEnd(element, { changedTouches: [{ clientX: 200 + dx, clientY: 310 }] })
+}
+
 beforeEach(() => localStorage.clear())
 
 describe('the Cook tab', () => {
@@ -192,6 +197,21 @@ describe('the Cook tab', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Enjoy the meal.')
     expect(screen.getByRole('button', { name: 'Start cooking' })).toBeInTheDocument()
+  })
+
+  it('swipes between steps without finishing', async () => {
+    cookServer(turn({ recipe: casserole() }))
+    const user = await openCasserole()
+    await user.click(screen.getByRole('button', { name: 'Start cooking' }))
+
+    swipe(screen.getByRole('listitem', { current: 'step' }), -100)
+    expect(screen.getByText('Step 2 of 2')).toBeInTheDocument()
+
+    swipe(screen.getByRole('listitem', { current: 'step' }), -100)
+    expect(screen.getByText('Step 2 of 2')).toBeInTheDocument()
+
+    swipe(screen.getByRole('listitem', { current: 'step' }), 100)
+    expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()
   })
 
   it('resumes at the step you left', async () => {
