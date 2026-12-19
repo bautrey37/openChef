@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useRef } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useRef } from 'react'
 import type { Idea } from '../api'
 import { MicButton } from '../dictation/MicButton'
 import { useDictation } from '../dictation/useDictation'
@@ -17,21 +17,21 @@ function Avatar() {
 type MessagesProps = {
   messages: Message[]
   pending: boolean
-  shown: boolean
   onPick: (idea: Idea) => void
   onOpenRecipe: () => void
   onRetry: (text: string) => void
 }
 
-export function Messages({ messages, pending, shown, onPick, onOpenRecipe, onRetry }: MessagesProps) {
-  const end = useRef<HTMLDivElement>(null)
+export function Messages({ messages, pending, onPick, onOpenRecipe, onRetry }: MessagesProps) {
+  const list = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    end.current?.scrollIntoView?.({ block: 'end' })
-  }, [messages.length, pending, shown])
+    const scroller = list.current?.parentElement
+    if (scroller) scroller.scrollTop = scroller.scrollHeight
+  }, [messages.length, pending])
 
   return (
-    <div className="messages" aria-live="polite">
+    <div ref={list} className="messages" aria-live="polite">
       {messages.map((message) =>
         message.role === 'user' ? (
           <div key={message.id} className="message message--user">
@@ -83,7 +83,6 @@ export function Messages({ messages, pending, shown, onPick, onOpenRecipe, onRet
           </p>
         </div>
       )}
-      <div ref={end} />
     </div>
   )
 }
@@ -115,6 +114,7 @@ export type Toast = { text: string; action: 'undo' | 'restore' | null }
 const MAX_MESSAGE = 2000
 
 type DockProps = {
+  lead?: ReactNode
   draft: string
   placeholder: string
   chips: string[]
@@ -171,6 +171,7 @@ export function Dock(props: DockProps) {
         </p>
       )}
       <form className="composer" onSubmit={submit}>
+        {props.lead}
         <input
           aria-label="Message"
           value={draft}
