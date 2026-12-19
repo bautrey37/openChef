@@ -1,31 +1,27 @@
 :root {
   color-scheme: light dark;
-  --bg: #ebe5da;
-  --surface: #fffdf8;
+  --bg: #f7f5f1;
+  --surface: #ffffff;
   --text: #2b2622;
   --text-soft: #3d3731;
-  --muted: #5d544b;
-  --border: #ddd5c7;
-  --field-border: #d6cdbd;
-  --rule: #efe8dc;
-  --tag: #f1ebe1;
+  --muted: #635b53;
+  --border: #e7e2da;
+  --field-border: #dcd6cc;
+  --rule: #f0ece6;
+  --tag: #f3f0eb;
   --tag-text: #4a423a;
-  --panel: #f5f0e7;
-  --accent: #b3382a;
-  --accent-strong: #8a2a1f;
+  --panel: #f7f5f1;
   --accent-fill: #b3382a;
-  --on-accent: #fffdf8;
+  --on-accent: #ffffff;
   --useup-bg: #fbe4dd;
   --useup-text: #8a2a1f;
   --marker: #ffe27a;
   --marker-text: #2b2622;
   --new-bg: #fff1bf;
   --new-text: #5c4a12;
-  --strike: #c4402f;
   --struck-text: #7a7067;
-  --primary: #2b2622;
-  --on-primary: #fffdf8;
-  --toast-action: #ffe27a;
+  --primary: #24625e;
+  --on-primary: #ffffff;
   --dashed: #8f8474;
   --error: #a3261b;
   --shadow-soft: 0 1px 2px rgba(60, 45, 30, 0.12);
@@ -41,19 +37,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1c1814;
-    --surface: #29231e;
-    --text: #f2ebe1;
-    --text-soft: #e2d9cc;
-    --muted: #b5aa9b;
-    --border: #3d352d;
-    --field-border: #4d4239;
-    --rule: #3a322b;
-    --tag: #362f28;
-    --tag-text: #e2d9cc;
-    --panel: #312a24;
-    --accent: #ef7a64;
-    --accent-strong: #f5a593;
+    --bg: #151312;
+    --surface: #211e1c;
+    --text: #f3efea;
+    --text-soft: #e3ddd6;
+    --muted: #b3aba2;
+    --border: #35302c;
+    --field-border: #46403a;
+    --rule: #2f2a27;
+    --tag: #2c2825;
+    --tag-text: #e3ddd6;
+    --panel: #292522;
     --accent-fill: #b3382a;
     --on-accent: #fffdf8;
     --useup-bg: #4b2720;
@@ -62,11 +56,9 @@
     --marker-text: #2b2622;
     --new-bg: #4a3d14;
     --new-text: #f5dd8f;
-    --strike: #f07f6c;
     --struck-text: #a3988a;
-    --primary: #f2ebe1;
-    --on-primary: #1c1814;
-    --toast-action: #8a2a1f;
+    --primary: #9ed2cb;
+    --on-primary: #151312;
     --dashed: #8f8474;
     --error: #f39a8c;
     --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -157,7 +149,7 @@ button:disabled {
 .brand {
   text-align: center;
   font-size: 2.5rem;
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .card {
@@ -200,7 +192,7 @@ textarea::placeholder {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
@@ -282,8 +274,9 @@ textarea::placeholder {
 }
 
 .soft-button--on {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 
 .text-button {
@@ -293,7 +286,7 @@ textarea::placeholder {
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--accent-strong);
+  color: var(--text);
   font-size: 0.9375rem;
   font-weight: 700;
 }
@@ -360,7 +353,7 @@ textarea::placeholder {
 .strike {
   color: var(--struck-text);
   text-decoration: line-through;
-  text-decoration-color: var(--strike);
+  text-decoration-color: var(--muted);
   text-decoration-thickness: 2px;
 }
 
@@ -466,6 +459,7 @@ textarea::placeholder {
 }
 
 .tabbar__tab {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -481,8 +475,20 @@ textarea::placeholder {
 }
 
 .tabbar__tab[aria-current='page'] {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 700;
+}
+
+.tabbar__tab[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 28px;
+  height: 3px;
+  margin-left: -14px;
+  border-radius: 0 0 3px 3px;
+  background: var(--text);
 }
 
 /* Settings */
@@ -576,7 +582,7 @@ legend.settings-label {
   height: 20px;
   margin: 0;
   padding: 0;
-  accent-color: var(--accent-fill);
+  accent-color: var(--text);
 }
 
 /* Cook: chat */
@@ -642,8 +648,8 @@ legend.settings-label {
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  background: var(--tag);
+  color: var(--text);
 }
 
 .message__body {
@@ -793,9 +799,11 @@ legend.settings-label {
   gap: 2px;
   padding: 2px 2px 2px 16px;
   border-radius: 16px;
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 8px 20px rgba(60, 45, 30, 0.2);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--field-border),
+    0 8px 20px rgba(60, 45, 30, 0.2);
 }
 
 .toast p {
@@ -812,7 +820,7 @@ legend.settings-label {
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--toast-action);
+  color: inherit;
   font-size: 0.9375rem;
   font-weight: 700;
 }
@@ -826,7 +834,6 @@ legend.settings-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: inherit;
   opacity: 0.75;
 }
 
@@ -873,12 +880,12 @@ legend.settings-label {
   height: 48px;
   border: 0;
   border-radius: 16px;
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .send:disabled {
-  opacity: 0.5;
+  opacity: 0.35;
 }
 
 .mic {
@@ -955,10 +962,11 @@ legend.settings-label {
 }
 
 .switch__dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
-  background: var(--accent-fill);
+  background: var(--marker);
+  box-shadow: 0 0 0 1px var(--marker-text);
 }
 
 .cook__panes {
@@ -1092,7 +1100,7 @@ legend.settings-label {
 
 .group-name {
   margin-bottom: 2px;
-  color: var(--accent);
+  color: var(--muted);
   font-size: 0.9375rem;
   font-weight: 700;
 }
@@ -1147,7 +1155,7 @@ legend.settings-label {
   font-family: var(--font-display);
   font-size: 1.625rem;
   line-height: 1;
-  color: var(--accent);
+  color: var(--text);
 }
 
 .step__body {
@@ -1206,10 +1214,6 @@ legend.settings-label {
   font-variant-numeric: tabular-nums;
 }
 
-.timer svg {
-  color: var(--accent);
-}
-
 .timer--marked {
   background: var(--marker);
   color: var(--marker-text);
@@ -1229,14 +1233,16 @@ legend.settings-label {
   gap: 10px;
   padding: 2px 2px 2px 14px;
   border-radius: 14px;
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--tag);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--field-border);
   font-variant-numeric: tabular-nums;
 }
 
 .timer-running--done {
   background: var(--accent-fill);
   color: var(--on-accent);
+  box-shadow: none;
 }
 
 .timer-running__label {
@@ -1251,12 +1257,8 @@ legend.settings-label {
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--toast-action);
-  font-weight: 700;
-}
-
-.timer-running--done .timer-running__stop {
   color: inherit;
+  font-weight: 700;
 }
 
 /* Cook: step by step */
@@ -1310,7 +1312,7 @@ legend.settings-label {
 .progress__fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--accent-fill);
+  background: var(--text);
 }
 
 .cook-mode__body {
@@ -1347,7 +1349,7 @@ legend.settings-label {
 
 .cook-step--done svg {
   flex: none;
-  color: var(--accent);
+  color: var(--muted);
 }
 
 .cook-step--done span:first-of-type {
@@ -1368,7 +1370,7 @@ legend.settings-label {
   font-family: var(--font-display);
   font-size: 1.125rem;
   line-height: 1;
-  color: var(--accent-strong);
+  color: var(--text);
 }
 
 .cook-step--current {
@@ -1390,7 +1392,7 @@ legend.settings-label {
   font-family: var(--font-display);
   font-size: 2.125rem;
   line-height: 1;
-  color: var(--accent);
+  color: var(--text);
 }
 
 .cook-step__head h2 {
