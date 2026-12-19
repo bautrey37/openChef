@@ -20,10 +20,6 @@ const PLACEHOLDER = [
   'honey for sugar, not in baking',
 ].join('\n')
 
-function formatSavedAt(iso: string) {
-  return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
-}
-
 function saveErrorMessage(error: unknown) {
   if (error instanceof ApiError && error.fieldErrors.text) {
     return `Not saved: the text ${error.fieldErrors.text.join(', ')}.`
@@ -79,14 +75,10 @@ export function PantryScreen({ connection, onUnauthorized }: Props) {
   }
 
   const dirty = saved !== null && text !== saved.text
-  let status = 'Nothing saved yet'
-  if (saving) status = 'Saving…'
-  else if (saveError) status = saveError
-  else if (dirty) status = 'Unsaved changes'
-  else if (saved?.updated_at) status = `Saved ${formatSavedAt(saved.updated_at)}`
+  const status = saving ? 'Saving…' : (saveError ?? 'Unsaved changes')
 
   return (
-    <main className="screen">
+    <main className="screen pantry">
       <h1>Pantry</h1>
 
       {loadFailed ? (
@@ -103,16 +95,6 @@ export function PantryScreen({ connection, onUnauthorized }: Props) {
           <p className="muted">
             Three parts: staples, use up and swaps. Every recipe request reads this text as written.
           </p>
-          <PantryUpdate
-            connection={connection}
-            text={text}
-            saving={saving}
-            onApply={(next) => {
-              setText(next)
-              save(next)
-            }}
-            onUnauthorized={onUnauthorized}
-          />
           <textarea
             className="pantry-text"
             aria-label="Pantry text"
@@ -125,18 +107,32 @@ export function PantryScreen({ connection, onUnauthorized }: Props) {
               Add the three headings
             </button>
           )}
-          <div className="savebar">
-            <span className={saveError ? 'status status--error' : 'status'} role="status">
-              {status}
-            </span>
-            <button
-              type="button"
-              className="button button--primary"
-              disabled={!dirty || saving}
-              onClick={() => save(text)}
-            >
-              Save
-            </button>
+          <div className="pantry__dock">
+            {(dirty || saving || saveError) && (
+              <div className="savebar">
+                <span className={saveError ? 'status status--error' : 'status'} role="status">
+                  {status}
+                </span>
+                <button
+                  type="button"
+                  className="button button--primary"
+                  disabled={!dirty || saving}
+                  onClick={() => save(text)}
+                >
+                  Save
+                </button>
+              </div>
+            )}
+            <PantryUpdate
+              connection={connection}
+              text={text}
+              saving={saving}
+              onApply={(next) => {
+                setText(next)
+                save(next)
+              }}
+              onUnauthorized={onUnauthorized}
+            />
           </div>
         </>
       )}
