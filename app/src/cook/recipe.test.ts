@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countChanges, diffByKey, display, formatAmount, wordDiff } from './recipe'
+import { countChanges, diffByKey, diffGroups, display, formatAmount, wordDiff } from './recipe'
 import { casserole } from '../test/recipes'
 
 describe('formatAmount', () => {
@@ -90,6 +90,19 @@ describe('diffByKey', () => {
   })
 })
 
+describe('diffGroups', () => {
+  it('keeps a removed group in place with its rows struck out', () => {
+    const now = casserole()
+    now.groups = now.groups.slice(1)
+
+    const groups = diffGroups(display(now, 10, 'metric'), display(casserole(), 10, 'metric'))
+    expect(groups.map((group) => [group.key, group.items.map((row) => row.status)])).toEqual([
+      ['filling', ['removed', 'removed']],
+      ['topping', ['same']],
+    ])
+  })
+})
+
 describe('countChanges', () => {
   it('counts each changed row, step, note and the title', () => {
     const before = casserole()
@@ -104,6 +117,12 @@ describe('countChanges', () => {
     now.steps[1].text = 'Fold in the oats.'
 
     expect(countChanges(display(now, 10, 'metric'), display(before, 10, 'metric'))).toBe(4)
+  })
+
+  it('counts every row of a removed group', () => {
+    const now = casserole()
+    now.groups = now.groups.slice(1)
+    expect(countChanges(display(now, 10, 'metric'), display(casserole(), 10, 'metric'))).toBe(2)
   })
 
   it('is not fooled by scaling, since both sides use the same servings', () => {

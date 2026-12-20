@@ -148,11 +148,16 @@ export function diffByKey<T extends { key: string }>(
   return out
 }
 
+const ROW_FIELDS: (keyof Row)[] = ['amount', 'name']
+
 export function diffGroups(now: Display, before: Display | null) {
-  return now.groups.map((group) => {
-    const prev = before ? (before.groups.find((g) => g.key === group.key)?.items ?? []) : null
-    return { ...group, items: diffByKey(group.items, prev, ['amount', 'name']) }
-  })
+  return diffByKey(now.groups, before?.groups ?? null, ['name']).map((group) => ({
+    ...group,
+    items:
+      group.status === 'removed'
+        ? diffByKey([], group.items, ROW_FIELDS)
+        : diffByKey(group.items, before ? (group.prev?.items ?? []) : null, ROW_FIELDS),
+  }))
 }
 
 export const STEP_FIELDS: (keyof StepRow)[] = ['title', 'text', 'timer']
