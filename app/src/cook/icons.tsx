@@ -35,6 +35,7 @@ export const MicIcon = icon(
   </>,
 )
 export const BackIcon = icon(<path d="M15 18l-6-6 6-6" />)
+export const ArrowLeftIcon = icon(<path d="M19 12H5M11 6l-6 6 6 6" />)
 export const CloseIcon = icon(<path d="M6 6l12 12M18 6L6 18" />)
 export const MinusIcon = icon(<path d="M5 12h14" />)
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />)

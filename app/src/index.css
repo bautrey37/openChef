@@ -980,6 +980,59 @@ legend.settings-label {
   }
 }
 
+.swipe-hint {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 0;
+}
+
+.swipe-hint__pill {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px var(--field-border),
+    0 8px 24px rgba(40, 30, 20, 0.18);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: swipe-hint 4s ease forwards;
+}
+
+@keyframes swipe-hint {
+  from,
+  to {
+    opacity: 0;
+  }
+
+  8%,
+  88% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .cook__panes--nudge > .cook__pane {
+    animation: nudge 1s ease-in-out;
+  }
+}
+
+@keyframes nudge {
+  40% {
+    transform: translateX(-64px);
+  }
+}
+
 .cook__start-over {
   display: flex;
   justify-content: center;
@@ -1485,7 +1538,8 @@ legend.settings-label {
       'dock recipe';
   }
 
-  .view-toggle {
+  .view-toggle,
+  .swipe-hint {
     display: none;
   }
 

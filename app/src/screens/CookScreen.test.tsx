@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Recipe, Turn, TurnRequest } from '../api'
@@ -305,5 +305,31 @@ describe('the Cook tab', () => {
 
     drag(150, 10)
     expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
+  })
+
+  it('nudges towards the chat the first time only', async () => {
+    onPhone()
+    cookServer(turn({ recipe: casserole() }))
+    await openCasserole()
+
+    expect(await screen.findByText('Swipe for chat')).toBeInTheDocument()
+
+    cleanup()
+    renderCook()
+    await screen.findByRole('heading', { name: 'Sweet potato casserole with pecan topping' })
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    expect(screen.queryByText('Swipe for chat')).toBeNull()
+  })
+
+  it('skips the nudge once you have found the chat', async () => {
+    onPhone()
+    cookServer(turn({ recipe: casserole() }))
+    const user = await openCasserole()
+
+    await user.click(screen.getByRole('button', { name: 'Chat' }))
+    await user.click(screen.getByRole('button', { name: 'Recipe' }))
+
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    expect(screen.queryByText('Swipe for chat')).toBeNull()
   })
 })
