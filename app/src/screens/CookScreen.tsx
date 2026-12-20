@@ -4,7 +4,7 @@ import { ApiError, type Connection, type Idea, isUnauthorized, takeTurn } from '
 import { useBack } from '../back'
 import { Dock, Messages, type Toast } from '../cook/Chat'
 import { CookMode } from '../cook/CookMode'
-import { ChatIcon, RecipeIcon } from '../cook/icons'
+import { ArrowLeftIcon, ChatIcon, RecipeIcon } from '../cook/icons'
 import { display, type Units } from '../cook/recipe'
 import { RecipeCard } from '../cook/RecipeCard'
 import {
@@ -27,6 +27,10 @@ type Props = {
 const STARTERS = ['What can I cook tonight?', 'Something quick', 'Use up what needs using']
 
 type View = 'recipe' | 'chat'
+
+const HINT_KEY = 'openchef.swipeHint'
+const hintSeen = () => localStorage.getItem(HINT_KEY) !== null
+const markHintSeen = () => localStorage.setItem(HINT_KEY, 'seen')
 
 function turnErrorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return "Not sent. Can't reach the server."
@@ -54,6 +58,7 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   const [pending, setPending] = useState(false)
   const [toast, setToast] = useState<Toast | null>(null)
   const [recipeDot, setRecipeDot] = useState(false)
+  const [hint, setHint] = useState(false)
   const [clock, setClock] = useState(() => Date.now())
   const latest = useRef(session)
   const discarded = useRef<Session | null>(null)
@@ -64,6 +69,10 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   const show = useCallback((next: View) => {
     setView(next)
     if (next === 'recipe') setRecipeDot(false)
+    if (next === 'chat') {
+      markHintSeen()
+      setHint(false)
+    }
   }, [])
 
   const attachPanes = useCallback(
@@ -251,6 +260,23 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   const cooking = session.cooking && now !== null && now.steps.length > 0
   useBack(now !== null && !cooking && view === 'chat', () => show('recipe'))
 
+  const workspace = now !== null && !cooking
+  useEffect(() => {
+    if (!workspace || view !== 'recipe' || hintSeen()) return
+    if (window.matchMedia('(min-width: 900px)').matches) return
+    const timeout = setTimeout(() => {
+      markHintSeen()
+      setHint(true)
+    }, 600)
+    return () => clearTimeout(timeout)
+  }, [workspace, view])
+
+  useEffect(() => {
+    if (!hint) return
+    const timeout = setTimeout(() => setHint(false), 4000)
+    return () => clearTimeout(timeout)
+  }, [hint])
+
   const chips = session.messages.length === 0 ? STARTERS : session.suggestions
   const toggle =
     view === 'chat' ? (
@@ -324,7 +350,10 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   const setUnits = (next: Units) => update((s) => ({ ...s, units: next }))
   return (
     <main className={view === 'chat' ? 'cook cook--workspace cook--chat' : 'cook cook--workspace'}>
-      <div ref={attachPanes} className="cook__panes">
+      <div
+        ref={attachPanes}
+        className={hint ? 'cook__panes cook__panes--nudge' : 'cook__panes'}
+      >
         <div className="cook__pane cook__pane--recipe">
           <RecipeCard
             recipe={recipe}
@@ -359,6 +388,14 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
           </div>
         </div>
       </div>
+      {hint && (
+        <div className="swipe-hint" aria-hidden="true">
+          <span className="swipe-hint__pill">
+            <ArrowLeftIcon size={18} strokeWidth={2.2} />
+            Swipe for chat
+          </span>
+        </div>
+      )}
       {dock}
     </main>
   )
