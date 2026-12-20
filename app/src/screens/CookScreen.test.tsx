@@ -285,6 +285,25 @@ describe('the Cook tab', () => {
     ).toBeInTheDocument()
   })
 
+  it('names ingredient groups only when there are several', async () => {
+    const single = casserole()
+    single.groups = single.groups.slice(0, 1)
+    cookServer(turn({ recipe: casserole() }), turn({ recipe: single }), turn({ reply: 'Enjoy.' }))
+    const user = await openCasserole()
+
+    expect(screen.getByRole('heading', { level: 3, name: 'For the filling' })).toBeInTheDocument()
+
+    await say(user, 'No topping')
+
+    await screen.findByRole('button', { name: 'Recipe updated: 1 change' })
+    expect(screen.getByRole('heading', { level: 3, name: 'For the topping' })).toBeInTheDocument()
+
+    await say(user, 'Thanks')
+
+    await screen.findByText('Enjoy.')
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
+  })
+
   it('swipes sideways between the recipe and the chat', async () => {
     onPhone()
     cookServer(turn({ recipe: casserole() }))
