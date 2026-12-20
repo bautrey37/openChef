@@ -6,9 +6,11 @@ import '@fontsource/figtree/600.css'
 import '@fontsource/figtree/700.css'
 import App from './App'
 import { listenForBack } from './back'
+import { watchKeyboard } from './keyboard'
 import './index.css'
 
 listenForBack()
+watchKeyboard()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -467,6 +467,12 @@ textarea::placeholder {
   display: none;
 }
 
+@media (pointer: coarse) {
+  :root[data-keyboard] .tabbar {
+    display: none;
+  }
+}
+
 .tabbar {
   display: flex;
   border-top: 1px solid var(--border);
