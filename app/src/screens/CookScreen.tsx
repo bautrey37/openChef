@@ -66,6 +66,9 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   useLayoutEffect(() => {
     viewRef.current = view
   }, [view])
+  const [chipsSlot] = useState(() => document.createElement('div'))
+  const placeChips = useCallback((node: HTMLDivElement | null) => node?.append(chipsSlot), [chipsSlot])
+
   const show = useCallback((next: View) => {
     setView(next)
     if (next === 'recipe') setRecipeDot(false)
@@ -300,6 +303,7 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
       draft={draft}
       placeholder={recipe ? 'Change anything, or ask' : 'Ask for anything'}
       chips={chips}
+      chipsSlot={workspace ? chipsSlot : undefined}
       pending={pending}
       toast={toast}
       onDraft={setDraft}
@@ -375,17 +379,20 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
           />
         </div>
         <div className="cook__pane cook__pane--chat">
-          {messages}
-          <div className="cook__start-over">
-            <button
-              type="button"
-              className="text-button text-button--muted"
-              disabled={pending}
-              onClick={startOver}
-            >
-              Start over
-            </button>
+          <div className="cook__chat">
+            {messages}
+            <div className="cook__start-over">
+              <button
+                type="button"
+                className="text-button text-button--muted"
+                disabled={pending}
+                onClick={startOver}
+              >
+                Start over
+              </button>
+            </div>
           </div>
+          <div ref={placeChips} className="cook__chips" />
         </div>
       </div>
       {hint && (
