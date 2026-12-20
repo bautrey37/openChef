@@ -961,7 +961,25 @@ legend.settings-label {
 }
 
 .cook__pane--chat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cook__chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: 14px 16px;
+}
+
+.cook__chips {
+  flex: none;
+  padding: 8px 12px 2px;
+}
+
+.cook__chips:not(:has(.chip)) {
+  display: none;
 }
 
 @media (max-width: 899px) {

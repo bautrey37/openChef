@@ -1,4 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import type { Idea } from '../api'
 import { MicButton } from '../dictation/MicButton'
 import { useDictation } from '../dictation/useDictation'
@@ -118,6 +119,7 @@ type DockProps = {
   draft: string
   placeholder: string
   chips: string[]
+  chipsSlot?: HTMLElement
   pending: boolean
   toast: Toast | null
   onDraft: (draft: string) => void
@@ -141,8 +143,19 @@ export function Dock(props: DockProps) {
     if (!cantSend) send(draft)
   }
 
+  const chips = props.chips.length > 0 && (
+    <div className="chips">
+      {props.chips.map((chip) => (
+        <button key={chip} type="button" className="chip" disabled={pending} onClick={() => send(chip)}>
+          {chip}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
     <div className="dock">
+      {props.chipsSlot && createPortal(chips, props.chipsSlot)}
       {toast && (
         <div className="toast" role="status">
           <p>{toast.text}</p>
@@ -156,15 +169,7 @@ export function Dock(props: DockProps) {
           </button>
         </div>
       )}
-      {props.chips.length > 0 && (
-        <div className="chips">
-          {props.chips.map((chip) => (
-            <button key={chip} type="button" className="chip" disabled={pending} onClick={() => send(chip)}>
-              {chip}
-            </button>
-          ))}
-        </div>
-      )}
+      {!props.chipsSlot && chips}
       {dictation.problem && (
         <p className="status--error" role="alert">
           {dictation.problem}
