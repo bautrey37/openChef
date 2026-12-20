@@ -157,7 +157,7 @@ export function RecipeCard(props: Props) {
         <div className="recipe__groups">
           {groups.map((group) => (
             <div key={group.key}>
-              <h3 className="group-name">{group.name}</h3>
+              {groups.length > 1 && <h3 className="group-name">{group.name}</h3>}
               <ul className="rows">
                 {group.items.map((row) => (
                   <li key={row.key} className="row">
