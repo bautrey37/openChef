@@ -42,19 +42,24 @@ Ask on the Cook tab, or tap a suggestion such as **What can I cook tonight?** Yo
 
 <img src="images/cook-ideas.webp" width="260" alt="Three recipe ideas that use up spinach, lemon and chicken"> <img src="images/recipe.webp" width="260" alt="The recipe with servings, units and Start cooking">
 
-Once a recipe is open, change it by asking: "make it vegetarian", "no oven", "I only have 20 minutes". The recipe updates and marks what changed. Tap **Undo** to put it back. **Recipe** and **Chat** switch between the recipe and the conversation.
+Once a recipe is open, change it by asking: "make it vegetarian", "no oven", "I only have 20 minutes". The recipe updates and marks what changed. Tap **Undo** to put it back.
+
+On a phone, swipe sideways or tap the chat button beside the message box to see the conversation. On a wider screen, such as a computer, the conversation sits beside the recipe.
+
+<img src="images/cook-desktop.webp" width="540" alt="On a computer, the conversation beside the recipe">
 
 On the recipe you can:
 
 - Change the servings with **−** and **+**. Amounts scale; steps don't change.
 - Switch between metric and US units.
-- Tap **Start over** to begin a new recipe. **Undo** right after brings the old one back.
+
+To begin a new recipe, tap **Start over** at the end of the conversation. **Undo** right after brings the old one back.
 
 The recipe you're working on stays on this device until you start over or log out.
 
 ## Cook view
 
-Tap **Start cooking** to go step by step. The current step shows the ingredients it adds, with their amounts. Steps with a wait have a timer button; the phone vibrates when the timer ends. **Ingredients** shows the whole list. The screen stays on.
+Tap **Start cooking** to go step by step. Swipe sideways or tap **Next step** to move between steps. The current step shows the ingredients it adds, with their amounts. Steps with a wait have a timer button; the phone vibrates when the timer ends. **Ingredients** shows the whole list. The screen stays on.
 
 Leave the cook view at any time and come back with **Resume at step N**. **Done cooking** at the last step ends it.
 
