@@ -25,6 +25,8 @@ cd server && mix setup && mix phx.server      # API on :4000
 cd app && pnpm install && pnpm dev            # :5173, proxies /api to :4000
 ```
 
+To see the app without the server, open `/demo.html?state=recipe` on the dev server (or `start`, `ideas`, `cook`): sample data and a fake server, left out of the build. `pnpm shots` retakes the user guide screenshots in `docs/images` from it, using your installed Chrome.
+
 ## Checks
 
 Run what CI runs before committing:
