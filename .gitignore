@@ -1,5 +1,6 @@
 *.p12
 *.jks
 *.keystore
+!/app/android/app/debug.keystore
 .env
 !/openspec/
