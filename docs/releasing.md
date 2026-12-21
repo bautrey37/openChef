@@ -13,9 +13,11 @@ A release ships everything on `main`, so cut a patch before merging unrelated wo
 
 The workflow refuses a version that already exists. The workflow's run number becomes the Android `versionCode`, so each release installs over the one before.
 
+Phones find the new release from **Settings → About & updates**. The app looks for the APK named `openchef-<version>.apk` on the latest release, and checks the download against the SHA-256 GitHub lists for it, so keep that name.
+
 ## Install on a phone
 
-Open the release on the phone and tap the `.apk`.
+Open the release on the phone and tap the `.apk`. After that, the app updates itself.
 
 The debug APKs that CI builds on every push come zipped and are signed with a new key each time, so they can't update each other. Use them only with `adb install`. They install as a separate app, "openChef Test", so they sit next to the release without touching its data.
 

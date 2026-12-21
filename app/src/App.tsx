@@ -9,6 +9,7 @@ import { PantryScreen } from './screens/PantryScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { storage } from './storage'
 import { type Tab, TabBar } from './TabBar'
+import { checkForUpdate, useUpdate } from './update'
 
 type State =
   | { status: 'loading' }
@@ -42,12 +43,17 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
   const [opened, setOpened] = useState<ReadonlySet<Tab>>(new Set(['cook']))
   const [units, setUnits] = useState<api.Units | null>(null)
   const restoreStarted = useRef(false)
+  const update = useUpdate()
 
   useEffect(() => {
     // StrictMode runs effects twice, and a second refresh would send an already-rotated token.
     if (restoreStarted.current) return
     restoreStarted.current = true
     restoreSession().then(setState)
+  }, [])
+
+  useEffect(() => {
+    void checkForUpdate()
   }, [])
 
   const connection = state.status === 'signedIn' ? state.connection : null
@@ -126,13 +132,18 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
             <div className="shell__view" hidden={tab !== 'settings'}>
               <SettingsScreen
                 connection={state.connection}
+                shown={tab === 'settings'}
                 onUnauthorized={signOut}
                 onUnits={setUnits}
                 onLogout={() => handleLogout(state.connection)}
               />
             </div>
           )}
-          <TabBar current={tab} onSelect={selectTab} />
+          <TabBar
+            current={tab}
+            alerts={'release' in update ? { settings: 'update available' } : undefined}
+            onSelect={selectTab}
+          />
         </div>
       )
   }
