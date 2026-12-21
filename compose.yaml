@@ -35,7 +35,7 @@ services:
     build:
       context: .
       dockerfile: server/Dockerfile
-    image: openchef-server
+    image: ghcr.io/bautrey37/openchef-server:${OPENCHEF_VERSION:-latest}
     network_mode: service:tailscale
     depends_on:
       db:
