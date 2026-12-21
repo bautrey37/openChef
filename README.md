@@ -58,7 +58,7 @@ Open <http://localhost:5173>, leave the server address empty, and log in. The de
 
 ## Self-hosting
 
-On a server with Docker. Tailscale runs in its own container, so the host needs neither Tailscale nor an open port. The server image is published for amd64 and arm64, such as a Raspberry Pi. The arm64 image isn't tested yet: if you run it, [open an issue](https://github.com/bautrey37/openChef/issues) to say how it went.
+On a server with Docker. Tailscale runs in its own container, so the host needs neither Tailscale nor an open port. The server image is published for amd64 and arm64, such as a Raspberry Pi. The arm64 image isn't tested yet: if you run it, say how it went in [#35](https://github.com/bautrey37/openChef/issues/35).
 
 1. In the Tailscale admin console, turn on HTTPS certificates (DNS page) and generate an auth key (Settings → Keys) that is neither reusable nor ephemeral.
 2. On the server:

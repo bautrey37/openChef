@@ -4,10 +4,11 @@ openChef is early, so expect things to change. Help of any size is welcome.
 
 ## Ways to help
 
-- **Run it.** Self-host it from the README and say where the steps broke or were unclear. Running it on arm64, such as a Raspberry Pi, helps most: that image isn't tested yet.
+- **Run it.** Self-host it from the README and say where the steps broke or were unclear.
 - **Report bugs.** Say what you did, what you expected and what happened, and whether you used the phone app or a browser.
 - **Suggest ideas.** Check [ROADMAP.md](ROADMAP.md) first: it lists what is planned, undecided and not planned.
 - **Fix the docs,** including the [user guide](docs/user-guide.md).
+- **Take a [help wanted](https://github.com/bautrey37/openChef/labels/help%20wanted) issue.** These are ready for anyone to pick up, and some need no code, such as writing test pantries or testing on a device you own.
 - **Write code.** Pick an open issue, or open one first for anything bigger than a small fix so we can agree on the approach.
 
 ## Get in touch
