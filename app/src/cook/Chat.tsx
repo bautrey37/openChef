@@ -126,6 +126,9 @@ type DockProps = {
   onSend: (text: string) => void
   onToastAction: () => void
   onDismissToast: () => void
+  change: string | null
+  onUndoChange: () => void
+  onKeepChange: () => void
 }
 
 export function Dock(props: DockProps) {
@@ -156,7 +159,7 @@ export function Dock(props: DockProps) {
   return (
     <div className="dock">
       {props.chipsSlot && createPortal(chips, props.chipsSlot)}
-      {toast && (
+      {toast ? (
         <div className="toast" role="status">
           <p>{toast.text}</p>
           {toast.action && (
@@ -168,6 +171,19 @@ export function Dock(props: DockProps) {
             <CloseIcon size={18} />
           </button>
         </div>
+      ) : (
+        props.change !== null && (
+          <div className="toast toast--change" role="status">
+            <span aria-hidden="true" className="toast__swatch" />
+            <p>{props.change}</p>
+            <button type="button" className="toast__action" onClick={props.onUndoChange}>
+              Undo
+            </button>
+            <button type="button" className="toast__action" onClick={props.onKeepChange}>
+              Keep
+            </button>
+          </div>
+        )
       )}
       {!props.chipsSlot && chips}
       {dictation.problem && (

@@ -153,6 +153,8 @@ export function applyTurn(session: Session, turn: Turn): Session {
   }
 }
 
+export const keepChange = (session: Session): Session => ({ ...session, before: null, tags: {} })
+
 export function undoChange(session: Session): Session {
   const last = session.undo[session.undo.length - 1]
   if (!last) return session

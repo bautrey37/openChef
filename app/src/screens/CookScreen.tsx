@@ -11,6 +11,7 @@ import {
   type Session,
   applyTurn,
   emptySession,
+  keepChange,
   loadSession,
   newId,
   saveSession,
@@ -206,8 +207,10 @@ export function CookScreen({ connection, units: householdUnits, onUnauthorized }
 
       if (changed && !hadRecipe) show('recipe')
       if (changed && hadRecipe && viewRef.current === 'chat') setRecipeDot(true)
-      if (changed && (viewRef.current === 'recipe' || !hadRecipe)) {
-        setToast({ text: turn.reply, action: hadRecipe ? 'undo' : null })
+      if (outcome?.role === 'assistant' && outcome.outcome.kind === 'opened') {
+        if (viewRef.current === 'recipe' || !hadRecipe) {
+          setToast({ text: turn.reply, action: hadRecipe ? 'undo' : null })
+        }
       }
     } catch (error) {
       if (isUnauthorized(error)) return onUnauthorized()
@@ -286,6 +289,8 @@ export function CookScreen({ connection, units: householdUnits, onUnauthorized }
   }, [hint])
 
   const chips = session.messages.length === 0 ? STARTERS : session.suggestions
+  const reply = session.messages.findLast((m) => m.role === 'assistant')
+  const change = before && reply && !pending && !toast ? reply.text : null
   const toggle =
     view === 'chat' ? (
       <button
@@ -315,6 +320,9 @@ export function CookScreen({ connection, units: householdUnits, onUnauthorized }
       onSend={send}
       onToastAction={handleToastAction}
       onDismissToast={() => setToast(null)}
+      change={change}
+      onUndoChange={undo}
+      onKeepChange={() => update(keepChange)}
     />
   )
   const messages = (
@@ -371,11 +379,9 @@ export function CookScreen({ connection, units: householdUnits, onUnauthorized }
             servings={servings}
             timers={session.timers}
             clock={clock}
-            canUndo={session.undo.length > 0}
             step={Math.min(session.step, now.steps.length - 1)}
             onServings={(next) => update((s) => ({ ...s, servings: next }))}
             onStart={() => update((s) => ({ ...s, cooking: true }))}
-            onUndo={undo}
             onTimer={setTimer}
           />
         </div>

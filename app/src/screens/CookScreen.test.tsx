@@ -112,6 +112,7 @@ describe('the Cook tab', () => {
     expect(screen.getByText('rolled oats').closest('ins')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Recipe updated: 4 changes' })).toBeInTheDocument()
     expect(requests[1].recipe?.title).toBe('Sweet potato casserole with pecan topping')
+    expect(screen.getAllByRole('button', { name: 'Undo' })).toHaveLength(1)
 
     await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }))
 
@@ -120,6 +121,39 @@ describe('the Cook tab', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText('rolled oats')).toBeNull()
     expect(screen.getByText('Recipe updated: 4 changes').closest('del')).not.toBeNull()
+  })
+
+  it('keeps a change and clears its marks for good', async () => {
+    cookServer(
+      turn({ recipe: casserole() }),
+      turn({
+        reply: 'Swapped the pecans for oats.',
+        recipe: withOats(),
+        tags: [{ key: 'oats', text: 'From your pantry' }],
+      }),
+    )
+    const user = await openCasserole()
+    await say(user, 'No pecans')
+    await screen.findByText('From your pantry')
+
+    cleanup()
+    renderCook()
+    const bar = screen.getByRole('status')
+    expect(within(bar).getByText('Swapped the pecans for oats.')).toBeInTheDocument()
+
+    await user.click(within(bar).getByRole('button', { name: 'Keep' }))
+
+    expect(screen.getByText('rolled oats').closest('ins')).toBeNull()
+    expect(screen.queryByText('pecans, chopped')).toBeNull()
+    expect(screen.queryByText('From your pantry')).toBeNull()
+    expect(screen.queryByRole('status')).toBeNull()
+
+    cleanup()
+    renderCook()
+    expect(
+      screen.getByRole('heading', { name: 'Sweet potato casserole with oat topping' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('says when a message left the recipe as it was', async () => {

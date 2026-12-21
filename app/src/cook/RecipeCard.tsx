@@ -23,11 +23,9 @@ type Props = {
   servings: number
   timers: Record<string, Timer>
   clock: number
-  canUndo: boolean
   step: number
   onServings: (servings: number) => void
   onStart: () => void
-  onUndo: () => void
   onTimer: (key: string, minutes: number | null) => void
 }
 
@@ -63,7 +61,6 @@ function Tag({ text, fresh }: { text: string; fresh: boolean }) {
 
 export function RecipeCard(props: Props) {
   const { recipe, now, before, tags, servings } = props
-  const marking = before !== null
   const groups = diffGroups(now, before)
   const steps = diffByKey(now.steps, before?.steps ?? null, STEP_FIELDS)
   const notes = diffByKey(now.notes, before?.notes ?? null, NOTE_FIELDS)
@@ -128,17 +125,6 @@ export function RecipeCard(props: Props) {
         <button type="button" className="button button--primary button--wide" onClick={props.onStart}>
           {props.step > 0 ? `Resume at step ${props.step + 1}` : 'Start cooking'}
         </button>
-        {marking && (
-          <div className="recipe__legend">
-            <span aria-hidden="true" className="recipe__swatch" />
-            <span>Marked: what your last message changed</span>
-            {props.canUndo && (
-              <button type="button" className="text-button" onClick={props.onUndo}>
-                Undo
-              </button>
-            )}
-          </div>
-        )}
       </div>
 
       <section className="recipe__section" aria-labelledby="recipe-ingredients">

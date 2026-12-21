@@ -43,7 +43,7 @@ Ask on the Cook tab, or tap a suggestion such as **What can I cook tonight?** Yo
 
 <img src="images/cook-ideas.webp" width="260" alt="Three recipe ideas that use up spinach, lemon and chicken"> <img src="images/recipe.webp" width="260" alt="The recipe with servings and Start cooking">
 
-Once a recipe is open, change it by asking: "make it vegetarian", "no oven", "I only have 20 minutes". The recipe updates and marks what changed. Tap **Undo** to put it back.
+Once a recipe is open, change it by asking: "make it vegetarian", "no oven", "I only have 20 minutes". The recipe updates and marks what changed in yellow, with Claude's reply at the bottom of the screen. Tap **Keep** to clear the marks, or **Undo** to put the recipe back.
 
 On a phone, swipe sideways or tap the chat button beside the message box to see the conversation. On a wider screen, such as a computer, the conversation sits beside the recipe.
 
