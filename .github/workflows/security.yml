@@ -1,0 +1,108 @@
+name: Security updates
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-updates
+
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: write
+    env:
+      MIX_ENV: test
+    services:
+      postgres:
+        image: postgres:19.0
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          working-directory: app
+          node-version-file: ../.tool-versions
+          cache: true
+          require-lockfile: true
+
+      - name: Fix Hex advisories
+        id: hex
+        working-directory: server
+        run: |
+          report="$RUNNER_TEMP/hex-audit.txt"
+          audit() { mix hex.audit > "$report" 2>&1; }
+          mix deps.get
+          if audit; then exit 0; fi
+          cat "$report"
+          mapfile -t pkgs < <(grep -E '^  [a-z0-9_]+ [0-9]' "$report" | awk '{print $1}' | sort -u)
+          if [ "${#pkgs[@]}" -eq 0 ]; then echo "mix hex.audit failed without naming a package"; exit 1; fi
+          mix deps.update "${pkgs[@]}"
+          if ! audit; then cat "$report"; exit 1; fi
+          echo "flagged=${pkgs[*]}" >> "$GITHUB_OUTPUT"
+
+      - name: Fix npm advisories
+        id: npm
+        working-directory: app
+        run: |
+          if pnpm audit; then exit 0; fi
+          pnpm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          pkgs=$(jq -r '[.advisories[].module_name] | unique | join(" ")' "$RUNNER_TEMP/npm-audit.json")
+          pnpm audit --fix update
+          pnpm audit
+          echo "flagged=$pkgs" >> "$GITHUB_OUTPUT"
+
+      - name: Check server
+        if: steps.hex.outputs.flagged
+        working-directory: server
+        run: |
+          mix deps.unlock --check-unused
+          mix format --check-formatted
+          mix compile --warnings-as-errors
+          mix test
+
+      - name: Check app
+        if: steps.npm.outputs.flagged
+        working-directory: app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm test
+          pnpm build
+
+      - name: Commit, push and run CI
+        if: steps.hex.outputs.flagged || steps.npm.outputs.flagged
+        env:
+          HEX: ${{ steps.hex.outputs.flagged }}
+          NPM: ${{ steps.npm.outputs.flagged }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/mix.lock app/package.json app/pnpm-lock.yaml app/pnpm-workspace.yaml
+          {
+            echo "build(deps): bump packages with security advisories"
+            echo
+            if [ -n "$HEX" ]; then echo "mix hex.audit flagged: $HEX"; fi
+            if [ -n "$NPM" ]; then echo "pnpm audit flagged: $NPM"; fi
+          } | git commit -F -
+          git push origin HEAD:main
+          gh workflow run ci.yml --ref main
