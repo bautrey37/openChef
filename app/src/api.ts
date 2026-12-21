@@ -3,9 +3,11 @@ export type TokenResponse = { token: string; expires_at: string }
 export type Pantry = { text: string; updated_at: string | null }
 export type PantryProposal = { text: string; reply: string }
 export type Equipment = 'oven' | 'stovetop' | 'microwave' | 'blender' | 'slow_cooker' | 'air_fryer'
+export type Units = 'metric' | 'us'
 export type Settings = {
   household_size: number
   equipment: Equipment[]
+  units: Units
   updated_at: string | null
 }
 export type SettingsChanges = Partial<Omit<Settings, 'updated_at'>>

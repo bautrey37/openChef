@@ -51,6 +51,7 @@ let pantry: Pantry = { text: pantryText, updated_at: '2026-12-18T19:02:00Z' }
 let settings: Settings = {
   household_size: 2,
   equipment: ['oven', 'stovetop', 'microwave'],
+  units: 'metric',
   updated_at: null,
 }
 

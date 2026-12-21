@@ -30,17 +30,18 @@ To keep it current, write or [dictate](#dictation) what changed in the box above
 ## Settings
 
 - **Household:** how many people you cook for. New recipes are sized for them.
+- **Units:** metric or US amounts. An open recipe switches straight away.
 - **Equipment:** recipes use only what is ticked.
 
 Changes save as you make them.
 
-<img src="images/settings.webp" width="260" alt="The Settings tab with household size and equipment">
+<img src="images/settings.webp" width="260" alt="The Settings tab with household size, units and equipment">
 
 ## Cook
 
 Ask on the Cook tab, or tap a suggestion such as **What can I cook tonight?** You get three ideas. Pick one and the full recipe opens.
 
-<img src="images/cook-ideas.webp" width="260" alt="Three recipe ideas that use up spinach, lemon and chicken"> <img src="images/recipe.webp" width="260" alt="The recipe with servings, units and Start cooking">
+<img src="images/cook-ideas.webp" width="260" alt="Three recipe ideas that use up spinach, lemon and chicken"> <img src="images/recipe.webp" width="260" alt="The recipe with servings and Start cooking">
 
 Once a recipe is open, change it by asking: "make it vegetarian", "no oven", "I only have 20 minutes". The recipe updates and marks what changed. Tap **Undo** to put it back.
 
@@ -48,10 +49,7 @@ On a phone, swipe sideways or tap the chat button beside the message box to see 
 
 <img src="images/cook-desktop.webp" width="540" alt="On a computer, the conversation beside the recipe">
 
-On the recipe you can:
-
-- Change the servings with **−** and **+**. Amounts scale; steps don't change.
-- Switch between metric and US units.
+Change the servings with **−** and **+**. Amounts scale; steps don't change. Pick metric or US amounts in Settings.
 
 To begin a new recipe, tap **Start over** at the end of the conversation. **Undo** right after brings the old one back.
 

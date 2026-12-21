@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Recipe, Turn, TurnRequest } from '../api'
+import type { Recipe, Turn, TurnRequest, Units } from '../api'
 import { goBack } from '../back'
 import { fakeServer, json } from '../test/fakeServer'
 import { casserole } from '../test/recipes'
@@ -47,8 +47,10 @@ function cookServer(...replies: (Turn | Response)[]) {
   return requests
 }
 
-const renderCook = () =>
-  render(<CookScreen connection={{ server: '', token: 't' }} onUnauthorized={vi.fn()} />)
+const cookScreen = (units: Units | null = null) => (
+  <CookScreen connection={{ server: '', token: 't' }} units={units} onUnauthorized={vi.fn()} />
+)
+const renderCook = () => render(cookScreen())
 
 async function say(user: ReturnType<typeof userEvent.setup>, text: string) {
   await user.type(screen.getByRole('textbox', { name: 'Message' }), `${text}{Enter}`)
@@ -147,9 +149,12 @@ describe('the Cook tab', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('')
   })
 
-  it('scales servings and switches units', async () => {
+  it("scales servings and follows the household's units", async () => {
     cookServer(turn({ recipe: casserole() }))
-    const user = await openCasserole()
+    const user = userEvent.setup()
+    const { rerender } = renderCook()
+    await say(user, 'Sweet potato casserole')
+    await screen.findByRole('heading', { name: 'Sweet potato casserole with pecan topping' })
 
     await user.click(screen.getByRole('button', { name: 'More servings' }))
     await user.click(screen.getByRole('button', { name: 'More servings' }))
@@ -157,7 +162,7 @@ describe('the Cook tab', () => {
     expect(screen.getByText('120 g')).toBeInTheDocument()
     expect(screen.getByText('6 medium')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Units: metric. Switch to US' }))
+    rerender(cookScreen('us'))
 
     expect(screen.getByText('⅔ cup')).toBeInTheDocument()
   })
