@@ -97,7 +97,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add server/mix.lock app/package.json app/pnpm-lock.yaml app/pnpm-workspace.yaml
+          git add server/mix.lock app/package.json app/pnpm-lock.yaml
           {
             echo "build(deps): bump packages with security advisories"
             echo
