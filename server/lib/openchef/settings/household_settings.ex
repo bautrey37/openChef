@@ -2,7 +2,7 @@ defmodule OpenChef.Settings.HouseholdSettings do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @fields [:household_size, :equipment]
+  @fields [:household_size, :equipment, :units]
 
   schema "settings" do
     field :household_size, :integer, default: 2
@@ -11,6 +11,7 @@ defmodule OpenChef.Settings.HouseholdSettings do
       values: [:oven, :stovetop, :microwave, :blender, :slow_cooker, :air_fryer],
       default: []
 
+    field :units, Ecto.Enum, values: [:metric, :us], default: :metric
     field :household_id, :id
 
     timestamps(type: :utc_datetime)
