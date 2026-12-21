@@ -32,10 +32,11 @@ To keep it current, write or [dictate](#dictation) what changed in the box above
 - **Household:** how many people you cook for. New recipes are sized for them.
 - **Units:** metric or US amounts. An open recipe switches straight away.
 - **Equipment:** recipes use only what is ticked.
+- **About & updates:** the app version, [updates](#updates) and links to GitHub.
 
 Changes save as you make them.
 
-<img src="images/settings.webp" width="260" alt="The Settings tab with household size, units and equipment">
+<img src="images/settings.webp" width="260" alt="The Settings tab with household size, units, equipment and an About &amp; updates row">
 
 ## Cook
 
@@ -68,3 +69,11 @@ Leave the cook view at any time and come back with **Resume at step N**. **Done 
 Tap the microphone next to the pantry box or the chat box and say what you would type. The words appear as you speak; tap the microphone again to stop, then check the text and send it.
 
 Dictation uses the speech recognition of your phone or browser, which may send what you say to Google, Apple or Microsoft to turn it into text. openChef only receives the text. The microphone appears only where speech recognition is available: in the phone app and in browsers such as Chrome, Edge and Safari, but not Firefox.
+
+## Updates
+
+The phone app asks GitHub for the latest release when it starts and when you open **Settings → About & updates**, so GitHub sees your phone's IP address. When a new version is out, a red dot shows on **Settings**. Tap **Update** on the About & updates page: openChef downloads the new version, checks it against the checksum GitHub lists for it, and Android asks to install it. The first time, Android asks you to allow openChef to install apps.
+
+The browser version updates with the server, so it never checks.
+
+**Report a problem** opens GitHub's issue form with your app and Android versions filled in. openChef sends nothing itself, and you need a GitHub account to send the report.

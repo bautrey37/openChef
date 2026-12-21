@@ -452,6 +452,34 @@ describe('settings', () => {
     expect(screen.getByText('Cooking for 2 people')).toBeInTheDocument()
   })
 
+  it('opens About & updates and goes back', async () => {
+    settingsServer(saved)
+    const user = await openSettings()
+
+    await user.click(screen.getByRole('button', { name: /About & updates/ }))
+    expect(screen.getByRole('link', { name: /Get the Android app/ })).toHaveAttribute(
+      'href',
+      'https://github.com/bautrey37/openChef/releases/latest',
+    )
+    act(() => void goBack())
+    expect(screen.getByRole('heading', { name: 'Household' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /About & updates/ }))
+    await user.click(screen.getByRole('button', { name: 'Back to Settings' }))
+    expect(screen.getByRole('heading', { name: 'Household' })).toBeInTheDocument()
+  })
+
+  it('goes back to Cook from another tab while About & updates is open', async () => {
+    settingsServer(saved)
+    const user = await openSettings()
+
+    await user.click(screen.getByRole('button', { name: /About & updates/ }))
+    await openPantry(user)
+    act(() => void goBack())
+
+    expect(screen.getByRole('button', { name: 'Cook' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('keeps unsaved pantry text while on another tab', async () => {
     settingsServer(saved)
     render(<App requireServer={false} />)

@@ -37,9 +37,9 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   },
 ]
 
-type Props = { current: Tab; onSelect: (tab: Tab) => void }
+type Props = { current: Tab; alerts?: Partial<Record<Tab, string>>; onSelect: (tab: Tab) => void }
 
-export function TabBar({ current, onSelect }: Props) {
+export function TabBar({ current, alerts = {}, onSelect }: Props) {
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map((tab) => (
@@ -54,6 +54,12 @@ export function TabBar({ current, onSelect }: Props) {
             {tab.icon}
           </svg>
           {tab.label}
+          {alerts[tab.id] && (
+            <>
+              <span className="tabbar__dot" aria-hidden="true" />
+              <span className="visually-hidden">, {alerts[tab.id]}</span>
+            </>
+          )}
         </button>
       ))}
     </nav>
