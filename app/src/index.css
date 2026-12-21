@@ -33,6 +33,7 @@
   font-size: 16px;
   line-height: 1.55;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -110,10 +111,15 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  user-select: none;
 }
 
 button:disabled {
   cursor: default;
+}
+
+:is(button, .equipment__item):not(:disabled):active {
+  background-image: linear-gradient(color-mix(in srgb, currentColor 12%, transparent) 0 0);
 }
 
 .visually-hidden {
@@ -491,6 +497,7 @@ textarea::placeholder {
   min-height: 52px;
   padding: 6px 0;
   border: 0;
+  border-radius: 16px;
   background: transparent;
   color: var(--muted);
   font-size: 0.75rem;
