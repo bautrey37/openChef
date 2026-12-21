@@ -2,6 +2,32 @@
 
 What changed in each openChef release, newest first. Each entry is written when its release is cut; see [docs/releasing.md](docs/releasing.md).
 
+## 0.1.4 - 2026-12-21
+
+Update your server along with the app: the units setting needs the new server. The server now runs the published image instead of building it, so update with `git pull && docker compose pull && docker compose up -d`. To keep the server on this release, set `OPENCHEF_VERSION=0.1.4` in `.env`.
+
+### Added
+
+- **Swipe between recipe and chat** on a phone, or tap the button beside the message box. The first time a recipe opens, it slides a little to show the chat is there.
+- **Keep** clears the yellow marks from a recipe change. **Undo** still puts the old recipe back.
+- **Swipe between steps** in cook mode.
+- **Back gesture** on Android goes back one screen, from cook mode or chat to the recipe and from Pantry or Settings to Cook, before leaving the app.
+- **Server image for arm64,** such as a Raspberry Pi. It isn't tested yet: if you run it, open an issue to say how it went.
+
+### Changed
+
+- **Units** (metric or US) moved from the recipe to Settings and are saved for the household. If you had picked US, pick it again in Settings.
+- **Controls in thumb reach:** Start over, cook mode's Ingredients and Previous buttons, and the pantry's "What changed" box moved to the bottom of the screen.
+- **Colours** each have one meaning: sage teal for the main action, red for what needs you, yellow for what your last message changed. The app icon is sage teal too.
+- **More room on a phone:** the tabs hide while you type, the tab bar is shorter, the start screen header is gone, and suggestion chips show only in the chat.
+- **Ingredient groups** are named only when a recipe has more than one.
+
+### Fixed
+
+- A change that only removed an ingredient group showed "Recipe unchanged" and kept the old recipe.
+- **Android:** pressing a button showed a blue rectangle past its rounded corners, and holding one opened the Copy menu.
+- **Server:** dependencies updated for security fixes.
+
 ## 0.1.3 - 2026-12-12
 
 ### Fixed
