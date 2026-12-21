@@ -6,7 +6,6 @@ import {
   NOTE_FIELDS,
   type Seg,
   STEP_FIELDS,
-  type Units,
   diffByKey,
   diffGroups,
   duration,
@@ -22,13 +21,11 @@ type Props = {
   beforeTotal: number | null
   tags: Record<string, string>
   servings: number
-  units: Units
   timers: Record<string, Timer>
   clock: number
   canUndo: boolean
   step: number
   onServings: (servings: number) => void
-  onUnits: (units: Units) => void
   onStart: () => void
   onUndo: () => void
   onTimer: (key: string, minutes: number | null) => void
@@ -65,7 +62,7 @@ function Tag({ text, fresh }: { text: string; fresh: boolean }) {
 }
 
 export function RecipeCard(props: Props) {
-  const { recipe, now, before, tags, servings, units } = props
+  const { recipe, now, before, tags, servings } = props
   const marking = before !== null
   const groups = diffGroups(now, before)
   const steps = diffByKey(now.steps, before?.steps ?? null, STEP_FIELDS)
@@ -127,14 +124,6 @@ export function RecipeCard(props: Props) {
             <PlusIcon size={18} strokeWidth={2.2} />
           </button>
           <span className="recipe__servings-label">{servings === 1 ? 'serving' : 'servings'}</span>
-          <button
-            type="button"
-            className="soft-button"
-            aria-label={units === 'metric' ? 'Units: metric. Switch to US' : 'Units: US. Switch to metric'}
-            onClick={() => props.onUnits(units === 'metric' ? 'us' : 'metric')}
-          >
-            {units === 'metric' ? 'Metric' : 'US'}
-          </button>
         </div>
         <button type="button" className="button button--primary button--wide" onClick={props.onStart}>
           {props.step > 0 ? `Resume at step ${props.step + 1}` : 'Start cooking'}

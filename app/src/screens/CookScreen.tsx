@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ApiError, type Connection, type Idea, isUnauthorized, takeTurn } from '../api'
+import { ApiError, type Connection, type Idea, type Units, isUnauthorized, takeTurn } from '../api'
 import { useBack } from '../back'
 import { Dock, Messages, type Toast } from '../cook/Chat'
 import { CookMode } from '../cook/CookMode'
 import { ArrowLeftIcon, ChatIcon, RecipeIcon } from '../cook/icons'
-import { display, type Units } from '../cook/recipe'
+import { display } from '../cook/recipe'
 import { RecipeCard } from '../cook/RecipeCard'
 import {
   type Session,
@@ -21,6 +21,7 @@ import {
 
 type Props = {
   connection: Connection
+  units: Units | null
   onUnauthorized: () => void
 }
 
@@ -51,7 +52,7 @@ function turnErrorMessage(error: unknown) {
   }
 }
 
-export function CookScreen({ connection, onUnauthorized }: Props) {
+export function CookScreen({ connection, units: householdUnits, onUnauthorized }: Props) {
   const [session, setSession] = useState<Session>(loadSession)
   const [view, setView] = useState<View>('recipe')
   const [draft, setDraft] = useState('')
@@ -156,6 +157,10 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
   }, [])
 
   useEffect(() => saveSession(session), [session])
+
+  useEffect(() => {
+    if (householdUnits) update((s) => (s.units === householdUnits ? s : { ...s, units: householdUnits }))
+  }, [householdUnits, update])
 
   const timerCount = Object.keys(session.timers).length
   useEffect(() => {
@@ -336,7 +341,6 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
       <CookMode
         now={now}
         servings={servings}
-        unitsLabel={units === 'metric' ? 'metric' : 'US'}
         step={session.step}
         timers={session.timers}
         clock={clock}
@@ -351,7 +355,6 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
     )
   }
 
-  const setUnits = (next: Units) => update((s) => ({ ...s, units: next }))
   return (
     <main className={view === 'chat' ? 'cook cook--workspace cook--chat' : 'cook cook--workspace'}>
       <div
@@ -366,13 +369,11 @@ export function CookScreen({ connection, onUnauthorized }: Props) {
             beforeTotal={before?.total_minutes ?? null}
             tags={session.tags}
             servings={servings}
-            units={units}
             timers={session.timers}
             clock={clock}
             canUndo={session.undo.length > 0}
             step={Math.min(session.step, now.steps.length - 1)}
             onServings={(next) => update((s) => ({ ...s, servings: next }))}
-            onUnits={setUnits}
             onStart={() => update((s) => ({ ...s, cooking: true }))}
             onUndo={undo}
             onTimer={setTimer}

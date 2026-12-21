@@ -5,6 +5,7 @@ import {
   type Equipment,
   type Settings,
   type SettingsChanges,
+  type Units,
   getSettings,
   isUnauthorized,
   saveSettings,
@@ -13,6 +14,7 @@ import {
 type Props = {
   connection: Connection
   onUnauthorized: () => void
+  onUnits: (units: Units) => void
   onLogout: () => void
 }
 
@@ -23,6 +25,11 @@ const EQUIPMENT: { value: Equipment; label: string }[] = [
   { value: 'blender', label: 'Blender' },
   { value: 'slow_cooker', label: 'Slow cooker' },
   { value: 'air_fryer', label: 'Air fryer' },
+]
+
+const UNITS: { value: Units; label: string; detail: string }[] = [
+  { value: 'metric', label: 'Metric', detail: 'Grams and millilitres' },
+  { value: 'us', label: 'US', detail: 'Cups, ounces and pounds' },
 ]
 
 const MAX_HOUSEHOLD = 20
@@ -41,7 +48,7 @@ function saveErrorMessage(error: unknown) {
   return "Not saved. Can't reach the server, so the change was undone."
 }
 
-export function SettingsScreen({ connection, onUnauthorized, onLogout }: Props) {
+export function SettingsScreen({ connection, onUnauthorized, onUnits, onLogout }: Props) {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -71,6 +78,11 @@ export function SettingsScreen({ connection, onUnauthorized, onLogout }: Props) 
       active = false
     }
   }, [connection, onUnauthorized, loadAttempt])
+
+  const units = settings?.units
+  useEffect(() => {
+    if (units) onUnits(units)
+  }, [units, onUnits])
 
   function retryLoad() {
     setLoadFailed(false)
@@ -144,6 +156,29 @@ export function SettingsScreen({ connection, onUnauthorized, onLogout }: Props) 
                 >
                   +
                 </button>
+              </div>
+            </section>
+
+            <section className="settings-section settings-row" aria-labelledby="units">
+              <div>
+                <h2 id="units">Units</h2>
+                <p className="muted">{UNITS.find((item) => item.value === settings.units)?.detail}</p>
+              </div>
+              <div className="choice">
+                {UNITS.map((item) => {
+                  const chosen = settings.units === item.value
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className={chosen ? 'soft-button soft-button--on' : 'soft-button'}
+                      aria-pressed={chosen}
+                      onClick={() => chosen || save({ units: item.value })}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                })}
               </div>
             </section>
 

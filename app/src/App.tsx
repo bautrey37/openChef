@@ -40,6 +40,7 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [tab, setTab] = useState<Tab>('cook')
   const [opened, setOpened] = useState<ReadonlySet<Tab>>(new Set(['cook']))
+  const [units, setUnits] = useState<api.Units | null>(null)
   const restoreStarted = useRef(false)
 
   useEffect(() => {
@@ -48,6 +49,19 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
     restoreStarted.current = true
     restoreSession().then(setState)
   }, [])
+
+  const connection = state.status === 'signedIn' ? state.connection : null
+  useEffect(() => {
+    if (!connection) return
+    let active = true
+    api.getSettings(connection).then(
+      (settings) => active && setUnits(settings.units),
+      () => undefined,
+    )
+    return () => {
+      active = false
+    }
+  }, [connection])
 
   const handleLoggedIn = useCallback(async (connection: api.Connection) => {
     await storage.saveServer(connection.server)
@@ -58,6 +72,7 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
   const signOut = useCallback(async () => {
     await storage.clearToken()
     clearSession()
+    setUnits(null)
     setTab('cook')
     setOpened(new Set(['cook']))
     setState((current) => ({
@@ -100,7 +115,7 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
       return (
         <div className="shell">
           <div className="shell__view" hidden={tab !== 'cook'}>
-            <CookScreen connection={state.connection} onUnauthorized={signOut} />
+            <CookScreen connection={state.connection} units={units} onUnauthorized={signOut} />
           </div>
           {opened.has('pantry') && (
             <div className="shell__view" hidden={tab !== 'pantry'}>
@@ -112,6 +127,7 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
               <SettingsScreen
                 connection={state.connection}
                 onUnauthorized={signOut}
+                onUnits={setUnits}
                 onLogout={() => handleLogout(state.connection)}
               />
             </div>

@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { goBack } from './back'
+import { emptySession } from './cook/session'
 import { fakeServer, headersOf, json } from './test/fakeServer'
+import { casserole } from './test/recipes'
 import { recognition, stubSpeech } from './test/speech'
 
 const stored = vi.hoisted(() => new Map<string, string>())
@@ -25,8 +27,12 @@ const token = (value: string, status = 200) =>
 const DEFAULT_SETTINGS = {
   household_size: 2,
   equipment: [],
+  units: 'metric',
   updated_at: null,
 }
+
+const openRecipe = () =>
+  localStorage.setItem('openchef.cook', JSON.stringify({ ...emptySession(), recipe: casserole() }))
 
 beforeEach(() => {
   stored.clear()
@@ -357,6 +363,18 @@ describe('the pantry', () => {
   })
 })
 
+it("shows the recipe in the household's units", async () => {
+  stored.set('token', 'old')
+  openRecipe()
+  fakeServer({
+    'POST /api/session/refresh': () => token('t2'),
+    'GET /api/settings': () => json({ ...DEFAULT_SETTINGS, units: 'us' }),
+  })
+  render(<App requireServer={false} />)
+
+  expect(await screen.findByText('½ cup')).toBeInTheDocument()
+})
+
 describe('settings', () => {
   beforeEach(() => stored.set('token', 'old'))
 
@@ -407,6 +425,19 @@ describe('settings', () => {
 
     await waitFor(() => expect(bodies).toHaveLength(2))
     expect(bodies[1]).toEqual({ equipment: ['oven', 'stovetop'] })
+  })
+
+  it('switches the open recipe to the units chosen', async () => {
+    openRecipe()
+    const bodies = settingsServer(saved)
+    const user = await openSettings()
+
+    await user.click(screen.getByRole('button', { name: 'US' }))
+    await user.click(screen.getByRole('button', { name: 'Cook' }))
+
+    expect(await screen.findByText('½ cup')).toBeInTheDocument()
+    expect(screen.queryByText('100 g')).toBeNull()
+    expect(bodies).toEqual([{ units: 'us' }])
   })
 
   it('reverts a refused change and says why', async () => {

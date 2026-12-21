@@ -8,7 +8,6 @@ import { TimerButton } from './TimerButton'
 type Props = {
   now: Display
   servings: number
-  unitsLabel: string
   step: number
   timers: Record<string, Timer>
   clock: number
@@ -52,7 +51,7 @@ function usesFor(now: Display, keys: string[]): { label: string; rows: Row[] } |
   return { label: groups.length === 1 && now.groups.length > 1 ? groups[0].name : 'You need', rows }
 }
 
-export function CookMode({ now, servings, unitsLabel, step, timers, clock, ...props }: Props) {
+export function CookMode({ now, servings, step, timers, clock, ...props }: Props) {
   const [showIngredients, setShowIngredients] = useState(false)
   const currentStep = useRef<HTMLLIElement>(null)
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
@@ -107,7 +106,7 @@ export function CookMode({ now, servings, unitsLabel, step, timers, clock, ...pr
         {showIngredients ? (
           <section className="card cook-mode__ingredients" aria-label="Ingredients">
             <p className="muted">
-              {servings} {servings === 1 ? 'serving' : 'servings'}, {unitsLabel}
+              {servings} {servings === 1 ? 'serving' : 'servings'}
             </p>
             {now.groups.map((group) => (
               <div key={group.key}>

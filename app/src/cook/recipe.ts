@@ -1,6 +1,4 @@
-import type { Amount, Recipe } from '../api'
-
-export type Units = 'metric' | 'us'
+import type { Amount, Recipe, Units } from '../api'
 
 export type Row = { key: string; amount: string; name: string }
 export type GroupRows = { key: string; name: string; items: Row[] }
