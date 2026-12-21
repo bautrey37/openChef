@@ -72,7 +72,7 @@ On a server with Docker. Tailscale runs in its own container, so the host needs 
    ANTHROPIC_API_KEY=sk-ant-...
    EOF
    chmod 600 .env
-   docker compose up -d --build
+   docker compose up -d
    docker compose exec server bin/openchef rpc 'OpenChef.Accounts.register_user(%{email: "<tailscale login>"})'
    ```
 
@@ -80,7 +80,7 @@ On a server with Docker. Tailscale runs in its own container, so the host needs 
 
 openChef is at `https://openchef.<your tailnet>.ts.net`. Open it in a browser, or enter it in the phone app. For another name, change `hostname` in `compose.yaml` before the first start. From a device on your tailnet, `curl -X POST https://openchef.<your tailnet>.ts.net/api/session/tailscale` returns a token, or 401 if that device's Tailscale login isn't added.
 
-Migrations run on every start, so to update, `git pull` and run `docker compose up -d --build` again. Logs: `docker compose logs -f server`. `OPENCHEF_AI_MODEL` also goes in `.env`.
+Migrations run on every start, so to update, run `git pull && docker compose pull && docker compose up -d`. To keep the server on the release your phone app is on, set `OPENCHEF_VERSION` in `.env` to that version, such as `0.2.0`; it then gets no fixes until you change it. To build from source instead, run `docker compose up -d --build`. Logs: `docker compose logs -f server`. `OPENCHEF_AI_MODEL` also goes in `.env`.
 
 The server shares the Tailscale container's network and listens only on 127.0.0.1 (`PHX_IP`), so `tailscale serve` is the only way in. Keep it that way: it trusts the Tailscale login header, so anything that reaches port 4000 directly can log in as any user. The server refuses to start if `PHX_IP` isn't a loopback address. A container IP is no barrier, since the Docker host and its host-network containers can reach those.
 
