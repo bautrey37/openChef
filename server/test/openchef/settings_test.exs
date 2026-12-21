@@ -14,18 +14,21 @@ defmodule OpenChef.SettingsTest do
 
     assert settings.household_size == 2
     assert settings.equipment == []
+    assert settings.units == :metric
   end
 
   test "update saves every field", %{scope: scope} do
     {:ok, _} =
       Settings.update_settings(scope, %{
         "household_size" => 3,
-        "equipment" => ["oven", "stovetop"]
+        "equipment" => ["oven", "stovetop"],
+        "units" => "us"
       })
 
     settings = Settings.get_settings(scope)
     assert settings.household_size == 3
     assert settings.equipment == [:oven, :stovetop]
+    assert settings.units == :us
   end
 
   test "omitted fields stay unchanged", %{scope: scope} do
@@ -52,6 +55,11 @@ defmodule OpenChef.SettingsTest do
   test "unknown equipment is rejected", %{scope: scope} do
     assert {:error, changeset} = Settings.update_settings(scope, %{"equipment" => ["wok"]})
     assert [_] = errors_on(changeset).equipment
+  end
+
+  test "units are metric or US", %{scope: scope} do
+    assert {:error, changeset} = Settings.update_settings(scope, %{"units" => "imperial"})
+    assert [_] = errors_on(changeset).units
   end
 
   test "household size must be between 1 and 20", %{scope: scope} do
