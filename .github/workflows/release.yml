@@ -72,8 +72,25 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  publish:
+  image:
     needs: apk
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    env:
+      IMAGE: ghcr.io/bautrey37/openchef-server
+      VERSION: ${{ inputs.version }}
+    steps:
+      - run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA" > /dev/null \
+            || { echo "::error::No server image for $GITHUB_SHA yet: wait for CI on main to finish"; exit 1; }
+          docker buildx imagetools create --prefer-index=false -t "$IMAGE:$VERSION" "$IMAGE:$GITHUB_SHA"
+
+  publish:
+    needs: [apk, image]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
