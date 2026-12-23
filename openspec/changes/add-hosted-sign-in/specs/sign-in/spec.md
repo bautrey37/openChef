@@ -33,7 +33,11 @@ A server with email sign-in SHALL email a 6-digit code to an address that belong
 
 #### Scenario: Known address
 - **WHEN** a user requests a code for their address, in any letter case
-- **THEN** an email with a 6-digit code is sent to that address
+- **THEN** an email with a 6-digit code is sent to the address the operator added
+
+#### Scenario: Lookalike address
+- **WHEN** someone requests a code for an address that matches a user's only because of a lookalike letter, such as `İ` for `i`
+- **THEN** nothing is sent to the address they typed
 
 #### Scenario: A second code
 - **WHEN** a user requests another code before using the first
@@ -96,6 +100,17 @@ The operator SHALL be able to remove a person with one command. It SHALL end the
 
 #### Scenario: Unknown address
 - **WHEN** the operator removes an address that isn't a user
+- **THEN** the command says so and changes nothing
+
+### Requirement: End a person's sessions
+The operator SHALL be able to end all of a person's sessions with one command, without deleting anything else.
+
+#### Scenario: Lost phone
+- **WHEN** the operator ends the sessions of a user who is signed in on two devices
+- **THEN** both devices get 401, and the user can sign in again with a code and finds their pantry and settings unchanged
+
+#### Scenario: Unknown address
+- **WHEN** the operator ends the sessions of an address that isn't a user
 - **THEN** the command says so and changes nothing
 
 ### Requirement: Sessions last while they are used

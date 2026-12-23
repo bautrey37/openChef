@@ -7,7 +7,7 @@ openChef can only be reached over Tailscale, so people who aren't technical can'
 ## What Changes
 
 - A server can use email sign-in instead of Tailscale: type your email address, receive a 6-digit code, enter it. Only addresses the operator has added get a code. There are no passwords.
-- The operator adds and removes people with one command each. Each person gets their own household.
+- The operator adds people, ends their sessions and removes them with one command each. Each person gets their own household.
 - Sessions last 60 days from the last use instead of 7, and renewing one keeps the same token, so a dropped connection no longer logs anyone out.
 - The operator can limit how many AI requests each household makes per day.
 - The login screen follows the server: in a browser it asks only for what that server needs, and never for a server address.

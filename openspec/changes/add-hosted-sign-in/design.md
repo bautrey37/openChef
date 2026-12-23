@@ -38,7 +38,13 @@ openGym uses passkeys, with an optional password, and avoids email because self-
 
 `login_codes` has one row per user: code hash, wrong tries, expiry. A new code replaces the row. Six digits can be guessed from a plain hash, so the hash is an HMAC keyed from `SECRET_KEY_BASE`; a leaked database alone reveals no code. Checking locks the row, counts the try and deletes the row on success, all in one transaction, so a code works once.
 
+A wrong try must commit. `Repo.transact` rolls back when its function returns `{:error, _}`, which would undo the count, so the function returns `{:ok, :wrong_code}` and the caller turns that into a 401.
+
+`login_codes` references its user, and `ai_usage` its household, with `on_delete: :delete_all`, so `bin/remove` can delete both.
+
 With 5 tries per code and 5 codes per hour, an attacker gets at most 25 guesses in a million per hour at one account.
+
+The code always goes to the stored `user.email`, never to the address in the request. `citext` compares with `lower()`, which turns `İ` into `i`, so a lookalike domain can match a user while its mail goes to someone else.
 
 The email is sent from a supervised task after the response, so timing doesn't show whether the address is known. A failed send is logged without the address or code. `code` and `email` are added to Phoenix's filtered log parameters.
 
@@ -52,7 +58,7 @@ A stranger who knows a tester's address can use up its 5 codes an hour and block
 
 `users_tokens` gets `expires_at`, set to 60 days ahead at creation and at each refresh; existing rows get `inserted_at` + 7 days. `POST /api/session/refresh` keeps its shape and returns the same token, so installed apps keep working.
 
-Rotation made a copied token die at the owner's next app start. Without it, a copied token lives until logout, removal or 60 idle days. Rotation without a grace period logs people out on bad connections, and a grace period adds state for little gain here.
+Rotation made a copied token die at the owner's next app start. Without it, a copied token works for as long as its holder keeps renewing it, and the owner's logout ends only the owner's own token. `bin/sign-out` is the way to end it. Rotation without a grace period logs people out on bad connections, and a grace period adds state for little gain here.
 
 ### API
 
@@ -92,6 +98,8 @@ Swoosh, already a dependency, has adapters for both candidates. Resend's free pl
 
 `compose.hosted.yaml` mirrors `compose.yaml` with `cloudflared` in place of `tailscale`: the server shares its network, listens on 127.0.0.1, and no port is opened on the host. TLS and certificates are Cloudflare's. It is a separate Compose project with its own database.
 
+The file sets `EMAIL_LOGIN: "true"` and `TRUST_TAILSCALE_IDENTITY: "false"` under `environment`, which overrides `.env`. Otherwise an `.env` copied from a self-hosted server could turn on Tailscale trust alone, and a forged header would sign in as anyone.
+
 - *Caddy on open ports*: Cloudflare would not see the traffic, but there are ports, certificates and a firewall to look after.
 - *Tailscale Funnel on the NAS*: no server to rent, but it exposes a home server and keeps other people's data there.
 
@@ -109,13 +117,13 @@ The phone app does not default to the hosted server yet. Testers use the browser
 
 ### Operator commands
 
-`bin/invite <email>` and `bin/remove <email>` are release scripts beside `bin/migrate`. `invite` prints the address to share and sends nothing: the operator writes to the person.
+`bin/invite <email>`, `bin/sign-out <email>` and `bin/remove <email>` are release scripts beside `bin/migrate`. `invite` prints the address to share and sends nothing: the operator writes to the person. `sign-out` deletes the person's session tokens and any unused code, and keeps their data.
 
 ## Risks / Trade-offs
 
 - [Codes land in spam] → SPF, DKIM and DMARC for the sending subdomain; test with Gmail, Outlook and iCloud before inviting anyone.
 - [Safari can clear a site's stored data after 7 days of use without a visit, which signs iPhone testers out] → signing in again takes one code. Move the browser token to an HttpOnly cookie if testers complain.
-- [Tailscale trust turned on by mistake on a public server would let anyone in as anyone] → the server refuses to start with both methods on.
+- [Tailscale trust turned on by mistake on a public server would let anyone in as anyone] → the server refuses to start with both methods on, and the hosted Compose file sets both explicitly.
 - [Cloudflare can read traffic to the hosted server] → stated in the user guide.
 - [Other people's data can be lost] → daily backups off the server, and one tested restore before inviting anyone.
 - [Changing domain signs everyone out] → they sign in again with a code; the old address redirects.
