@@ -12,7 +12,8 @@ defmodule OpenChefWeb.SessionControllerTest do
         |> put_req_header("tailscale-user-login", user.email)
         |> post(~p"/api/session/tailscale")
 
-      assert %{"token" => token, "expires_at" => _} = json_response(conn, 201)
+      assert %{"token" => token, "expires_at" => _, "email" => email} = json_response(conn, 201)
+      assert email == user.email
       assert OpenChef.Accounts.get_user_by_api_token(token).id == user.id
     end
 
@@ -33,11 +34,14 @@ defmodule OpenChefWeb.SessionControllerTest do
   describe "authenticated session routes" do
     setup :register_and_log_in_user
 
-    test "refresh returns a new token and retires the old one", %{conn: conn, token: token} do
-      %{"token" => new_token} = conn |> post(~p"/api/session/refresh") |> json_response(200)
+    test "refresh keeps the token, so a repeat of it works too", %{conn: conn} = ctx do
+      for _ <- 1..2 do
+        response = conn |> post(~p"/api/session/refresh") |> json_response(200)
 
-      assert new_token != token
-      refute OpenChef.Accounts.get_user_by_api_token(token)
+        assert %{"token" => token, "email" => email, "expires_at" => _} = response
+        assert token == ctx.token
+        assert email == ctx.user.email
+      end
     end
 
     test "logout revokes the token", %{conn: conn, token: token} do
@@ -46,7 +50,7 @@ defmodule OpenChefWeb.SessionControllerTest do
     end
 
     test "an expired token gets 401", %{conn: conn, token: token} do
-      age_token(token, 8)
+      age_token(token, 31)
       assert conn |> post(~p"/api/session/refresh") |> json_response(401)
     end
   end

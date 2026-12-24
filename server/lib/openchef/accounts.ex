@@ -31,18 +31,14 @@ defmodule OpenChef.Accounts do
     end
   end
 
-  # Deleting by id and checking the count makes two concurrent refreshes
-  # of one token yield a single new token.
   def refresh_api_token(token) do
-    Repo.transact(fn ->
-      with {:ok, query} <- UserToken.verify_api_token_query(token),
-           {user, user_token} <- Repo.one(query),
-           {1, _} <- Repo.delete_all(from(t in UserToken, where: t.id == ^user_token.id)) do
-        {:ok, create_api_token(user)}
-      else
-        _ -> {:error, :invalid_token}
-      end
-    end)
+    with {:ok, query} <- UserToken.verify_api_token_query(token),
+         {1, [{user, user_token}]} <-
+           Repo.update_all(query, set: [expires_at: UserToken.new_expiry()]) do
+      {:ok, {user, user_token.expires_at}}
+    else
+      _ -> {:error, :invalid_token}
+    end
   end
 
   def delete_api_token(token) do

@@ -13,15 +13,17 @@ defmodule OpenChefWeb.SessionController do
 
       conn
       |> put_status(:created)
-      |> render(:token, token: token, expires_at: expires_at)
+      |> render(:token, token: token, expires_at: expires_at, email: user.email)
     else
       _ -> {:error, :unauthorized}
     end
   end
 
   def refresh(conn, _params) do
-    with {:ok, {token, expires_at}} <- Accounts.refresh_api_token(UserAuth.bearer_token(conn)) do
-      render(conn, :token, token: token, expires_at: expires_at)
+    token = UserAuth.bearer_token(conn)
+
+    with {:ok, {user, expires_at}} <- Accounts.refresh_api_token(token) do
+      render(conn, :token, token: token, expires_at: expires_at, email: user.email)
     end
   end
 

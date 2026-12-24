@@ -5,7 +5,7 @@ defmodule OpenChef.Accounts.UserToken do
 
   @hash_algorithm :sha256
   @rand_size 32
-  @api_validity_in_days 7
+  @api_validity_in_days 30
 
   schema "users_tokens" do
     field :token, :binary
@@ -24,10 +24,12 @@ defmodule OpenChef.Accounts.UserToken do
      %UserToken{
        token: :crypto.hash(@hash_algorithm, token),
        context: "api",
-       expires_at: DateTime.add(DateTime.utc_now(:second), @api_validity_in_days, :day),
+       expires_at: new_expiry(),
        user_id: user.id
      }}
   end
+
+  def new_expiry, do: DateTime.add(DateTime.utc_now(:second), @api_validity_in_days, :day)
 
   def by_api_token_query(token) when is_binary(token) do
     case Base.url_decode64(token, padding: false) do
