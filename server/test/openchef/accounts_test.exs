@@ -53,6 +53,11 @@ defmodule OpenChef.AccountsTest do
       assert DateTime.diff(ctx.expires_at, DateTime.utc_now(), :day) in 6..7
     end
 
+    test "a token works until it expires", %{user: user, token: token} do
+      age_token(token, 6)
+      assert Accounts.get_user_by_api_token(token).id == user.id
+    end
+
     test "a token older than 7 days is rejected", %{token: token} do
       age_token(token, 8)
       refute Accounts.get_user_by_api_token(token)

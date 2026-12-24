@@ -19,7 +19,7 @@ defmodule OpenChef.Accounts do
   def create_api_token(%User{} = user) do
     {token, user_token} = UserToken.build_api_token(user)
     user_token = Repo.insert!(user_token)
-    {token, UserToken.expires_at(user_token)}
+    {token, user_token.expires_at}
   end
 
   def get_user_by_api_token(token) do

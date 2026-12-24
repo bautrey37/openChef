@@ -2,7 +2,7 @@
 
 ## 1. Sessions
 
-- [ ] 1.1 Add `expires_at` to `users_tokens`, backfilled to `inserted_at` + 7 days; verify `mix ecto.migrate` and a rollback round trip in the test database
+- [x] 1.1 Add `expires_at` to `users_tokens`, backfilled to `inserted_at` + 7 days; verify `mix ecto.migrate` and a rollback round trip in the test database
 - [ ] 1.2 Make refresh extend the same token to 30 days and add `email` to token answers; verify tests for two refreshes of one token, an expired token and logout
 
 ## 2. Email sign-in on the server
