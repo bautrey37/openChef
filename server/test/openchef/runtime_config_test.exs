@@ -7,7 +7,12 @@ defmodule OpenChef.RuntimeConfigTest do
     "MAIL_FROM" => "openChef <login@example.com>",
     "SECRET_KEY_BASE" => String.duplicate("s", 64)
   }
-  @managed ["TRUST_TAILSCALE_IDENTITY", "PHX_IP", "POSTGRES_PASSWORD" | Map.keys(@hosted)]
+  @managed [
+    "TRUST_TAILSCALE_IDENTITY",
+    "PHX_IP",
+    "POSTGRES_PASSWORD",
+    "CLIENT_IP_HEADER" | Map.keys(@hosted)
+  ]
 
   setup do
     before = Map.new(@managed, &{&1, System.get_env(&1)})
@@ -54,6 +59,13 @@ defmodule OpenChef.RuntimeConfigTest do
       vars = Map.put(@hosted, unquote(name), unquote(value))
       assert_raise RuntimeError, ~r/#{unquote(name)}/, fn -> read(vars) end
     end
+  end
+
+  test "the client address header is optional and matches request headers" do
+    assert read(Map.put(@hosted, "CLIENT_IP_HEADER", "CF-Connecting-IP"))[:client_ip_header] ==
+             "cf-connecting-ip"
+
+    refute read(Map.put(@hosted, "CLIENT_IP_HEADER", ""))[:client_ip_header]
   end
 
   test "turning on email sign-in in dev turns Tailscale off" do

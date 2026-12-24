@@ -50,7 +50,7 @@ The email is sent from a supervised task after the response, so timing doesn't s
 
 ### Request limits in memory
 
-A small ETS counter with hourly windows. It resets on restart, which the 5-tries rule in the database survives. The client is identified by the header named in `CLIENT_IP_HEADER` (`cf-connecting-ip` when hosted), and by the socket address when that is unset. Unknown addresses count the same as known ones.
+One process keeps the times of recent requests per address and per client, so a limit holds for any 60 minutes; a counter per clock hour would let twice as many through around the turn of the hour. It resets on restart, which the 5-tries rule in the database survives. The client is identified by the header named in `CLIENT_IP_HEADER` (`cf-connecting-ip` when hosted), and by the socket address when that is unset. IPv6 addresses count per /64, which one customer usually holds whole. All spellings of an address that match one user share its limit. Unknown addresses count the same as known ones.
 
 A stranger who knows a tester's address can use up its 5 codes an hour and block sign-in for that hour. Existing sessions are unaffected. Accepted for an invite-only test.
 

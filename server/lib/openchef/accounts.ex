@@ -11,6 +11,13 @@ defmodule OpenChef.Accounts do
     unless String.contains?(email, <<0>>), do: Repo.get_by(User, email: email)
   end
 
+  # Folds case the way the citext column does, so every spelling that finds a user has one key.
+  def email_key(email) when is_binary(email) do
+    cleaned = email |> String.replace(<<0>>, "") |> String.trim() |> String.slice(0, 161)
+    %{rows: [[key]]} = Repo.query!("SELECT lower($1::text)", [cleaned])
+    key
+  end
+
   def register_user(attrs) do
     Repo.transact(fn ->
       household = Repo.insert!(%Household{})

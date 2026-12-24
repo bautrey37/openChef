@@ -33,7 +33,13 @@ defmodule OpenChefWeb.ConnCase do
 
   setup tags do
     OpenChef.DataCase.setup_sandbox(tags)
-    {:ok, conn: Phoenix.ConnTest.build_conn()}
+    {:ok, conn: new_client()}
+  end
+
+  # Each test is a client of its own, so tests don't use up each other's request limits.
+  def new_client do
+    <<a, b, c>> = <<System.unique_integer([:positive])::24>>
+    %{Phoenix.ConnTest.build_conn() | remote_ip: {10, a, b, c}}
   end
 
   def register_and_log_in_user(%{conn: conn}) do

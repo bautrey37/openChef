@@ -44,6 +44,11 @@ if config_env() == :prod do
 
   config :openchef, trust_tailscale_identity: trust_tailscale_identity
 
+  case System.get_env("CLIENT_IP_HEADER") do
+    value when value in [nil, ""] -> :ok
+    value -> config :openchef, client_ip_header: String.downcase(value)
+  end
+
   if email_login and trust_tailscale_identity do
     raise "EMAIL_LOGIN and TRUST_TAILSCALE_IDENTITY are both on. " <>
             "A server uses one way to sign in, so turn one of them off"
