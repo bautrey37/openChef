@@ -1,10 +1,15 @@
 defmodule OpenChef.Accounts do
   import Ecto.Query, warn: false
 
-  alias OpenChef.Repo
-  alias OpenChef.Accounts.{Household, LoginCode, User, UserToken}
+  require Logger
 
-  def get_user_by_email(email) when is_binary(email), do: Repo.get_by(User, email: email)
+  alias OpenChef.{Mailer, Repo}
+  alias OpenChef.Accounts.{Household, LoginCode, LoginEmail, User, UserToken}
+
+  # Postgres raises on a NUL byte, and anyone can send one.
+  def get_user_by_email(email) when is_binary(email) do
+    unless String.contains?(email, <<0>>), do: Repo.get_by(User, email: email)
+  end
 
   def register_user(attrs) do
     Repo.transact(fn ->
@@ -15,6 +20,29 @@ defmodule OpenChef.Accounts do
       |> Repo.insert()
     end)
   end
+
+  # Everything that depends on the address being known happens in the task, so that
+  # neither the answer nor its timing shows whether it is.
+  def send_login_code(email) when is_binary(email) do
+    {:ok, _pid} =
+      Task.Supervisor.start_child(OpenChef.TaskSupervisor, fn ->
+        with %User{} = user <- get_user_by_email(email) do
+          code = create_login_code(user)
+          user |> LoginEmail.build(code) |> Mailer.deliver() |> log_failed_send()
+        end
+      end)
+
+    :ok
+  end
+
+  defp log_failed_send({:ok, _}), do: :ok
+
+  # The reason can quote the email, so only its status is logged.
+  defp log_failed_send({:error, {status, _body}}) when is_integer(status),
+    do: Logger.error("Sending a sign-in code failed: the mail service answered #{status}")
+
+  defp log_failed_send({:error, _reason}),
+    do: Logger.error("Sending a sign-in code failed: no answer from the mail service")
 
   def create_login_code(%User{} = user) do
     {code, login_code} = LoginCode.build(user)
