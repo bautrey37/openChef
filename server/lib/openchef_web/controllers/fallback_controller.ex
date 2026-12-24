@@ -8,11 +8,26 @@ defmodule OpenChefWeb.FallbackController do
     |> render(:error, changeset: changeset)
   end
 
-  def call(conn, {:error, reason}) when reason in [:unauthorized, :invalid_token] do
+  def call(conn, {:error, reason})
+      when reason in [:unauthorized, :invalid_token, :invalid_code] do
     conn
     |> put_status(:unauthorized)
     |> put_view(json: OpenChefWeb.ErrorJSON)
     |> render(:"401")
+  end
+
+  def call(conn, {:error, :rate_limited}) do
+    conn
+    |> put_status(:too_many_requests)
+    |> put_view(json: OpenChefWeb.ErrorJSON)
+    |> render(:"429")
+  end
+
+  def call(conn, {:error, :not_found}) do
+    conn
+    |> put_status(:not_found)
+    |> put_view(json: OpenChefWeb.ErrorJSON)
+    |> render(:"404")
   end
 
   def call(conn, {:error, reason})

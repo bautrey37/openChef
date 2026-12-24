@@ -31,6 +31,25 @@ defmodule OpenChefWeb.SessionControllerTest do
     end
   end
 
+  describe "email sign-in on a Tailscale server" do
+    test "the method is tailscale", %{conn: conn} do
+      assert conn |> get(~p"/api/session/method") |> json_response(200) == %{
+               "method" => "tailscale"
+             }
+    end
+
+    test "the email routes are not found and send nothing", %{conn: conn} do
+      user = user_fixture()
+
+      assert conn |> post(~p"/api/session/code", email: user.email) |> json_response(404)
+      refute_receive {:email, _}, 50
+
+      code = OpenChef.Accounts.create_login_code(user)
+      params = %{email: user.email, code: code}
+      assert conn |> post(~p"/api/session/email", params) |> json_response(404)
+    end
+  end
+
   describe "authenticated session routes" do
     setup :register_and_log_in_user
 
