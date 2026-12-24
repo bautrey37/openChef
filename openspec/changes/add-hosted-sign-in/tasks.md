@@ -7,7 +7,7 @@
 
 ## 2. Email sign-in on the server
 
-- [ ] 2.1 Read `EMAIL_LOGIN` and its settings in `runtime.exs`, refusing to start with both methods on or a setting missing; verify by starting a release with each wrong combination
+- [x] 2.1 Read `EMAIL_LOGIN` and its settings in `runtime.exs`, refusing to start with both methods on or a setting missing; verify by starting a release with each wrong combination
 - [ ] 2.2 Add `login_codes`, deleted with its user, and the functions that create and check a code; verify tests for expiry, 5 wrong tries, reuse, a replaced code, two concurrent uses, and five real wrong tries followed by the correct code
 - [ ] 2.3 Add the email and send it through Swoosh after the response, Resend in production; verify with the test adapter that known addresses get one email, unknown ones none, and a lookalike address (`İ` for `i`) never receives one
 - [ ] 2.4 Add the request counter and `CLIENT_IP_HEADER`; verify tests for the sixth code, the 61st request and a second client

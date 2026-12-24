@@ -29,10 +29,42 @@ if config_env() != :test do
     model: System.get_env("OPENCHEF_AI_MODEL", "claude-opus-5-5")
 end
 
+email_login = System.get_env("EMAIL_LOGIN") in ~w(true 1)
+
+if config_env() != :test do
+  config :openchef, email_login: email_login
+end
+
+if config_env() == :dev and email_login do
+  config :openchef, trust_tailscale_identity: false
+end
+
 if config_env() == :prod do
   trust_tailscale_identity = System.get_env("TRUST_TAILSCALE_IDENTITY") in ~w(true 1)
 
   config :openchef, trust_tailscale_identity: trust_tailscale_identity
+
+  if email_login and trust_tailscale_identity do
+    raise "EMAIL_LOGIN and TRUST_TAILSCALE_IDENTITY are both on. " <>
+            "A server uses one way to sign in, so turn one of them off"
+  end
+
+  if email_login do
+    required = fn name, purpose ->
+      case System.get_env(name) do
+        value when value in [nil, ""] -> raise "EMAIL_LOGIN needs #{name}, #{purpose}"
+        value -> value
+      end
+    end
+
+    required.("SECRET_KEY_BASE", "which signs the codes. Make one with: openssl rand -base64 48")
+
+    config :openchef, mail_from: required.("MAIL_FROM", "the address codes are sent from")
+
+    config :openchef, OpenChef.Mailer,
+      adapter: Swoosh.Adapters.Resend,
+      api_key: required.("RESEND_API_KEY", "which sends the codes")
+  end
 
   connection =
     if url = System.get_env("DATABASE_URL") do
@@ -105,22 +137,4 @@ if config_env() == :prod do
   #       force_ssl: [hsts: true]
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
-
-  # ## Configuring the mailer
-  #
-  # In production you need to configure the mailer to use a different adapter.
-  # Here is an example configuration for Mailgun:
-  #
-  #     config :openchef, OpenChef.Mailer,
-  #       adapter: Swoosh.Adapters.Mailgun,
-  #       api_key: System.get_env("MAILGUN_API_KEY"),
-  #       domain: System.get_env("MAILGUN_DOMAIN")
-  #
-  # Most non-SMTP adapters require an API client. Swoosh supports Req, Hackney,
-  # and Finch out-of-the-box. This configuration is typically done at
-  # compile-time in your config/prod.exs:
-  #
-  #     config :swoosh, :api_client, Swoosh.ApiClient.Req
-  #
-  # See https://swoosh.hexdocs.pm/Swoosh.html#module-installation for details.
 end

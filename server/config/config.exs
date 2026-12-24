@@ -45,6 +45,8 @@ config :openchef, OpenChefWeb.Endpoint,
 # at the `config/runtime.exs`.
 config :openchef, OpenChef.Mailer, adapter: Swoosh.Adapters.Local
 
+config :openchef, email_login: false, mail_from: "openChef <login@localhost>"
+
 # Configure Elixir's Logger
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
