@@ -91,6 +91,21 @@ Signing in SHALL NOT create a user. The operator SHALL be able to add a person b
 - **WHEN** the operator adds an address that is already a user
 - **THEN** the command says so and changes nothing
 
+### Requirement: List users
+The operator SHALL be able to list every user with one command, showing their address, the date they were added, and the dates of their first and latest sign-in. Renewing a session SHALL NOT count as a sign-in.
+
+#### Scenario: Invite not used yet
+- **WHEN** the operator lists users and one was added but has never signed in
+- **THEN** that user is shown with the date they were added and "not signed in yet"
+
+#### Scenario: Signed in, then logged out
+- **WHEN** a user has signed in twice and logged out
+- **THEN** the list still shows the dates of their first and latest sign-in
+
+#### Scenario: Code requested but not used
+- **WHEN** a user has requested a code but not signed in with it
+- **THEN** they are still shown as "not signed in yet"
+
 ### Requirement: Remove a person
 The operator SHALL be able to remove a person with one command. It SHALL end their sessions and delete their household's data unless someone else is in that household.
 
@@ -114,7 +129,7 @@ The operator SHALL be able to end all of a person's sessions with one command, w
 - **THEN** the command says so and changes nothing
 
 ### Requirement: Sessions last while they are used
-A session SHALL end 60 days after it was last renewed. Renewing SHALL keep the same token, so a renewal whose answer is lost does not sign the user out.
+A session SHALL end 30 days after it was last renewed. Renewing SHALL keep the same token, so a renewal whose answer is lost does not sign the user out.
 
 #### Scenario: Lost answer
 - **WHEN** a renewal reaches the server but its answer never reaches the app
@@ -125,7 +140,7 @@ A session SHALL end 60 days after it was last renewed. Renewing SHALL keep the s
 - **THEN** both stay signed in
 
 #### Scenario: Unused session
-- **WHEN** a session has not been renewed for 60 days
+- **WHEN** a session has not been renewed for 30 days
 - **THEN** the server answers 401 and the app shows the login screen
 
 #### Scenario: Log out
@@ -133,11 +148,23 @@ A session SHALL end 60 days after it was last renewed. Renewing SHALL keep the s
 - **THEN** that token stops working at once
 
 ### Requirement: Login screen follows the server
-In a browser, the login screen SHALL show the sign-in method of the server that served the page and SHALL NOT ask for a server address. The phone app SHALL ask for the server address first, then show that server's method.
+In a browser, the login screen SHALL show the sign-in method of the server that served the page and SHALL NOT ask for a server address. The phone app SHALL offer email sign-in to the hosted server, marked as invite-only, and connecting to your own server as equal choices on its first screen. For your own server it SHALL ask for the address, then show that server's method.
 
 #### Scenario: Tester opens the link
 - **WHEN** a signed-out person opens a hosted server in a browser
 - **THEN** the first thing asked for is their email address
+
+#### Scenario: Tester opens the phone app
+- **WHEN** a person who has never signed in opens the phone app
+- **THEN** they can enter their email address without being asked for a server address
+
+#### Scenario: Self-hoster logs out
+- **WHEN** a person signed in to their own server in the phone app logs out
+- **THEN** the app shows the server address step with their address filled in
+
+#### Scenario: Hosted server moves
+- **WHEN** a person signed in to the hosted server installs a release with a new hosted address
+- **THEN** the app uses the new address and they stay signed in
 
 #### Scenario: Phone app and a Tailscale server
 - **WHEN** a person enters the address of a Tailscale server in the phone app
@@ -150,6 +177,29 @@ In a browser, the login screen SHALL show the sign-in method of the server that 
 #### Scenario: Reload while waiting for the code
 - **WHEN** a browser reloads the page after the user left it to read their email
 - **THEN** the code step is still shown, for the same address
+
+### Requirement: Enter a server address
+The server address step SHALL show `https://` and `.ts.net` as fixed text and ask only for the server and tailnet names between them. It SHALL offer a way to enter a full address for a server that isn't on Tailscale, and SHALL say what to check when it can't connect.
+
+#### Scenario: Tailscale server
+- **WHEN** a person enters `openchef.yak-bebop`
+- **THEN** the app connects to `https://openchef.yak-bebop.ts.net`
+
+#### Scenario: Whole address pasted
+- **WHEN** a person pastes `https://openchef.yak-bebop.ts.net` into the field
+- **THEN** the field keeps `openchef.yak-bebop`, and the app connects to that address
+
+#### Scenario: Server not on Tailscale
+- **WHEN** a person chooses to enter a full address and types `openchef.example.com`
+- **THEN** the app connects to `https://openchef.example.com`
+
+#### Scenario: Nothing answers
+- **WHEN** the address can't be reached
+- **THEN** the app says to check the address and, for a `.ts.net` address, that Tailscale is on
+
+#### Scenario: Not an openChef server
+- **WHEN** the address answers but is not an openChef server
+- **THEN** the app says there is no openChef server at that address
 
 ### Requirement: Settings show who is signed in
 The account section in Settings SHALL show the signed-in address on a server with email sign-in.

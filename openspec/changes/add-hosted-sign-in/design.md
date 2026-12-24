@@ -16,7 +16,7 @@ See proposal.md for why, and `specs/` for the behavior.
 
 - One mechanism covers first sign-in, a new phone and a lost session.
 - No change for a self-hosted server that is already running.
-- Moving to another domain later is a configuration change.
+- Moving to another domain later is a configuration change and an app release.
 
 **Non-Goals:**
 
@@ -56,7 +56,7 @@ A stranger who knows a tester's address can use up its 5 codes an hour and block
 
 ### Renewing extends the token
 
-`users_tokens` gets `expires_at`, set to 60 days ahead at creation and at each refresh; existing rows get `inserted_at` + 7 days. `POST /api/session/refresh` keeps its shape and returns the same token, so installed apps keep working.
+`users_tokens` gets `expires_at`, set to 30 days ahead at creation and at each refresh; existing rows get `inserted_at` + 7 days. `POST /api/session/refresh` keeps its shape and returns the same token, so installed apps keep working.
 
 Rotation made a copied token die at the owner's next app start. Without it, a copied token works for as long as its holder keeps renewing it, and the owner's logout ends only the owner's own token. `bin/sign-out` is the way to end it. Rotation without a grace period logs people out on bad connections, and a grace period adds state for little gain here.
 
@@ -107,17 +107,31 @@ Cloudflare ends a request with no answer after 125 seconds, so the Claude timeou
 
 ### Login screen
 
-`LoginScreen` asks for the method first. In a browser: email, then code. In the phone app: server address, then the same steps, or straight in with Tailscale. A 404 from the method route means an older server, so Tailscale.
+`LoginScreen` asks for the method first. In a browser: email, then code. In the phone app: two cards of equal weight, email for the hosted server and connecting to your own, which asks for the address, then shows the same steps or goes straight in with Tailscale. A 404 from the method route means an older server, so Tailscale; if that route answers 404 too, there is no openChef server there.
+
+The address step shows `https://` and `.ts.net` as fixed text around one field that starts as `openchef.`, so most people type only their tailnet's name. The server's name stays editable because `hostname` in `compose.yaml` can be changed. A pasted address loses its fixed parts. "Not on Tailscale?" switches to a field for the full address, which gets `https://` when no scheme is typed; self-hosted email sign-in and development need it. A stored address that isn't `https://….ts.net` opens in that field.
 
 The code field is a single input with `autocomplete="one-time-code"` and a numeric keyboard, and submits at the sixth digit. The pending address is kept in `sessionStorage`, because phones often reload a tab after a visit to the mail app.
 
 Mockups are approved before this is built.
 
-The phone app does not default to the hosted server yet. Testers use the browser, and a release would fix a temporary domain into it.
+### The hosted server in the phone app
+
+Android testers can install the APK from the public releases, so the app needs the hosted address: a constant in the app. The browser stays the quickest way to try openChef, and the only one on an iPhone.
+
+The app stores that it uses the hosted server, not the address. A release with a new address then moves everyone who installs it, and their token still works, because the database is the same. Browsers keep storage per address, so those users sign in again.
+
+After signing in to another server the app stores that address, as today, and opens on it after a logout. A self-hoster meets the hosted screen once. Installed apps already have a stored address and see no change.
+
+The app contacts the hosted server only when someone asks for a code, so self-hosters never send it anything.
 
 ### Operator commands
 
-`bin/invite <email>`, `bin/sign-out <email>` and `bin/remove <email>` are release scripts beside `bin/migrate`. `invite` prints the address to share and sends nothing: the operator writes to the person. `sign-out` deletes the person's session tokens and any unused code, and keeps their data.
+`bin/invite <email>`, `bin/users`, `bin/sign-out <email>` and `bin/remove <email>` are release scripts beside `bin/migrate`. `invite` prints the address to share and sends nothing: the operator writes to the person. `sign-out` deletes the person's session tokens and any unused code, and keeps their data.
+
+`bin/users` prints one line per user, newest first. The date added is the existing `users.inserted_at`. `users` gains `first_signed_in_at` and `last_signed_in_at`, set in the transaction that creates the session, for both sign-in methods. Session tokens can't answer this, because logging out deletes them. Users of an existing self-hosted server show "not signed in yet" until their next sign-in.
+
+- *Date of last use*: shows who is still active, but needs a write on each renewal, and the question here is who has accepted an invite.
 
 ## Risks / Trade-offs
 
@@ -126,17 +140,19 @@ The phone app does not default to the hosted server yet. Testers use the browser
 - [Tailscale trust turned on by mistake on a public server would let anyone in as anyone] → the server refuses to start with both methods on, and the hosted Compose file sets both explicitly.
 - [Cloudflare can read traffic to the hosted server] → stated in the user guide.
 - [Other people's data can be lost] → daily backups off the server, and one tested restore before inviting anyone.
-- [Changing domain signs everyone out] → they sign in again with a code; the old address redirects.
+- [Changing domain signs browser users out] → they sign in again with a code. The old address redirects page visits but keeps answering `/api`, because phones that haven't updated still call it.
+- [Anyone can download the APK, whose first screen is invite-only] → the screen says so and gives connecting to your own server equal weight.
 
 ## Migration Plan
 
-1. Release the server and app changes. Self-hosted servers migrate on start and keep Tailscale sign-in; current sessions stay valid.
+1. Merge to `main`, which publishes the server image. Self-hosted servers migrate on start and keep Tailscale sign-in; current sessions stay valid.
 2. Set up Resend, the rented server and the tunnel, then start `compose.hosted.yaml`.
-3. Invite yourself, run the checks in tasks.md section 6, then invite testers.
+3. Invite yourself and release the app. Not earlier: its first screen needs the hosted server.
+4. Run the checks in tasks.md section 6, then invite testers.
 
 Rollback: an older image ignores the new tables and column. The migrations are reversible.
 
 ## Open Questions
 
 - Which provider and region to rent from. Any small server with Docker works.
-- The final domain. It changes `PHX_HOST`, `MAIL_FROM`, the tunnel hostname and DNS records only.
+- The final domain. It changes `PHX_HOST`, `MAIL_FROM`, the tunnel hostname, DNS records and the address in the app, which needs a release.
