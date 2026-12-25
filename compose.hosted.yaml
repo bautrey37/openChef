@@ -1,0 +1,49 @@
+name: openchef-hosted
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    restart: unless-stopped
+
+  db:
+    image: postgres:19.0
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: openchef
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d openchef"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  server:
+    image: ghcr.io/bautrey37/openchef-server:${OPENCHEF_VERSION:-latest}
+    network_mode: service:cloudflared
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PHX_IP: 127.0.0.1
+      PHX_HOST: ${PHX_HOST:?set PHX_HOST in .env}
+      EMAIL_LOGIN: "true"
+      TRUST_TAILSCALE_IDENTITY: "false"
+      CLIENT_IP_HEADER: cf-connecting-ip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}
+      RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY in .env}
+      MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set ANTHROPIC_API_KEY in .env}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-30}
+      OPENCHEF_AI_MODEL: ${OPENCHEF_AI_MODEL:-claude-opus-5-5}
+    command: ["sh", "-c", "bin/migrate && exec bin/server"]
+    init: true
+    restart: unless-stopped
+
+volumes:
+  pgdata:
