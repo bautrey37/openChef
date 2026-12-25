@@ -10,6 +10,8 @@ defmodule OpenChef.AI do
 
   @api_version "2026-10-21"
   @max_tokens 16_000
+  # Cloudflare, in front of a hosted server, gives up on an answer after 125 seconds.
+  @timeout_in_ms 110_000
 
   @type error ::
           :daily_limit | :not_configured | :unavailable | :refused | :incomplete | :invalid_output
@@ -42,7 +44,7 @@ defmodule OpenChef.AI do
       system_prompt: system,
       max_tokens: @max_tokens,
       reasoning_effort: Keyword.fetch!(config, :effort),
-      receive_timeout: 180_000,
+      receive_timeout: @timeout_in_ms,
       max_retries: 0,
       provider_options: [anthropic_version: @api_version],
       req_http_options: Keyword.get(config, :req_options, [])
