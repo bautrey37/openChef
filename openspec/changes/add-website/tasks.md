@@ -10,7 +10,7 @@
 - [x] 2.1 Set up Astro in `website/` and publish the four files with rewritten links and resized screenshots; verify a link to a missing file fails the build
 - [x] 2.2 Build the home page, page header, footer and 404 page; verify at phone and desktop width, in light and dark mode, and without JavaScript
 - [x] 2.3 Add descriptions, the preview image, `robots.txt` and the sitemap; verify every internal link and anchor resolves in the built site and no page requests another host
-- [ ] 2.4 Add the CI job, Dependabot entry and AGENTS.md notes; verify the job's commands pass locally
+- [x] 2.4 Add the CI job, Dependabot entry and AGENTS.md notes; verify the job's commands pass locally
 
 ## 3. Go live
 
