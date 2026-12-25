@@ -12,7 +12,7 @@ openChef can only be reached over Tailscale, so people who aren't technical can'
 - The operator can limit how many AI requests each household makes per day.
 - The login screen follows the server: in a browser it asks only for what that server needs, and never for a server address.
 - The phone app opens on email sign-in to the hosted server, so testers can install the APK from the releases. Connecting to your own server sits beside it as an equal choice, asks only for the part of the Tailscale address that differs, and the app opens on that server from then on.
-- A Compose file runs a hosted server behind Cloudflare Tunnel, first at `openchef.autrey.dev`.
+- A Compose file runs a hosted server behind Cloudflare Tunnel, first at `openchef-app.autrey.dev`.
 
 Self-hosting over Tailscale works as before, with no new settings to fill in.
 

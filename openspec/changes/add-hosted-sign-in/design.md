@@ -8,7 +8,7 @@ See proposal.md for why, and `specs/` for the behavior.
 - Session tokens are random, stored as SHA-256, and expire 7 days after creation. The app refreshes at every start, which deletes the old token and creates a new one. If that answer is lost, the app holds a dead token.
 - Pantry and settings queries already go through the caller's household. `Proposal.propose/1` calls Claude without knowing the household.
 - The server listens on loopback and trusts `tailscale serve` in front. The public image contains the web app.
-- autrey.dev uses Cloudflare DNS, with a wildcard record that already answers for `openchef.autrey.dev`.
+- autrey.dev uses Cloudflare DNS, with a wildcard record that already answers for every name directly under it. `openchef.autrey.dev` will be openChef's website, so the hosted server needs its own name.
 
 ## Goals / Non-Goals
 
@@ -90,6 +90,14 @@ The limit caps requests, not money. A monthly spend limit in the Claude Console 
 
 Dev uses email sign-in when `EMAIL_LOGIN=true` is set, and shows the emails at `/dev/mailbox`.
 
+### The hosted address
+
+The hosted server is at `openchef-app.autrey.dev`; `openchef.autrey.dev` is the website. A separate name also keeps the app's stored session away from anything the website runs.
+
+- *`app.openchef.autrey.dev`*: reads better, but Cloudflare's free certificate covers only one level under `autrey.dev`.
+
+Codes still come from `login@openchef.autrey.dev`. Resend's records sit on names below it, so the website can use the name itself.
+
 ### Email through Resend
 
 Swoosh, already a dependency, has adapters for both candidates. Resend's free plan allows 100 emails a day. Cloudflare's own email service needs a paid Workers plan to write to people who aren't verified on the account. Only DNS records for the sending subdomain are added, so mail for autrey.dev is unaffected.
@@ -117,7 +125,7 @@ Mockups are approved before this is built.
 
 ### The hosted server in the phone app
 
-Android testers can install the APK from the public releases, so the app needs the hosted address: a constant in the app. The browser stays the quickest way to try openChef, and the only one on an iPhone.
+Android testers can install the APK from the public releases, so the app needs the hosted address, `https://openchef-app.autrey.dev`: a constant in the app. The browser stays the quickest way to try openChef, and the only one on an iPhone.
 
 The app stores that it uses the hosted server, not the address. A release with a new address then moves everyone who installs it, and their token still works, because the database is the same. Browsers keep storage per address, so those users sign in again.
 
