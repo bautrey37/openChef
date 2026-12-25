@@ -18,7 +18,9 @@ and cook with the recipe pinned on your phone.
 
 Self-hosted recipe apps and pantry apps each cover part of cooking at home. openChef links them: it keeps a short pantry and asks an AI for recipes that use what you have, starting with what needs using up.
 
-It runs on your own server and your phone reaches it over Tailscale, so nothing is open to the internet. The only outside call is the recipe request to the AI.
+You run it on your own server and your phone reaches it over Tailscale, so nothing is open to the internet. The only outside call the server makes is the request to the AI.
+
+A hosted server for invited testers is planned too. That one is reachable from the internet, and people sign in to it by email: see [Your data on a hosted server](docs/user-guide.md#your-data-on-a-hosted-server).
 
 ## Features in v0.1
 
@@ -54,7 +56,7 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:5173>, leave the server address empty, and log in. The dev server logs you in as `dev@openchef.local`, standing in for Tailscale.
+Open <http://localhost:5173> and log in. The dev server logs you in as `dev@openchef.local`, standing in for Tailscale. To try email sign-in, start the server with `EMAIL_LOGIN=true` and read the codes at <http://localhost:4000/dev/mailbox>.
 
 ## Self-hosting
 
@@ -73,7 +75,7 @@ On a server with Docker. Tailscale runs in its own container, so the host needs 
    EOF
    chmod 600 .env
    docker compose up -d
-   docker compose exec server bin/openchef rpc 'OpenChef.Accounts.register_user(%{email: "<tailscale login>"})'
+   docker compose exec server bin/invite '<tailscale login>'
    ```
 
 3. In the admin console, disable key expiry on the new `openchef` machine, or it drops off the tailnet after 180 days. The auth key now shows as invalidated: it is single-use, and the machine keeps its identity in the `tsstate` volume.
@@ -86,11 +88,20 @@ The server shares the Tailscale container's network and listens only on 127.0.0.
 
 ## Login
 
-There are no passwords. The server runs behind `tailscale serve`, which tells it the Tailscale login of whoever is calling, and only logins added as users get in. Add one with `OpenChef.Accounts.register_user(%{email: "<tailscale login>"})`.
+There are no passwords. The server runs behind `tailscale serve`, which tells it the Tailscale login of whoever is calling, and only logins added as users get in.
+
+| Command | What it does |
+| --- | --- |
+| `docker compose exec server bin/invite '<tailscale login>'` | Adds a user. It sends nothing. |
+| `docker compose exec server bin/users` | Lists users and when they signed in. |
+| `docker compose exec server bin/sign-out '<tailscale login>'` | Ends their sessions and keeps their data. |
+| `docker compose exec server bin/remove '<tailscale login>'` | Removes them, and their household's data unless someone else is in it. |
+
+A server can use email codes instead of Tailscale, for people who don't use it. That needs a public address and an email service: see [docs/hosting.md](docs/hosting.md).
 
 ## Phone app
 
-Install the signed APK from the latest release under **Releases**. Releases are cut by hand; see [docs/releasing.md](docs/releasing.md). CI also builds a debug APK on every push, zipped under **Actions** as `openchef-debug-apk`. The phone needs Tailscale on, logged in as a user the server knows. At login, enter your server's full `https://` address. Android blocks plain HTTP.
+Install the signed APK from the latest release under **Releases**. Releases are cut by hand; see [docs/releasing.md](docs/releasing.md). CI also builds a debug APK on every push, zipped under **Actions** as `openchef-debug-apk`. The phone needs Tailscale on, logged in as a user the server knows. On the first screen, tap **Connect to my server** and enter the part of your server's address between `https://` and `.ts.net`. **Sign in with email** is only for people invited to the hosted server. Android blocks plain HTTP.
 
 ## Contributing
 
