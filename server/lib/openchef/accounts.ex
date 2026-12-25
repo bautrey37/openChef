@@ -28,6 +28,36 @@ defmodule OpenChef.Accounts do
     end)
   end
 
+  def end_sessions(%User{} = user) do
+    {:ok, count} =
+      Repo.transact(fn ->
+        # The code goes first: a sign-in that is using it finishes before the sessions are deleted.
+        Repo.delete_all(from c in LoginCode, where: c.user_id == ^user.id)
+        {count, _} = Repo.delete_all(from t in UserToken, where: t.user_id == ^user.id)
+        {:ok, count}
+      end)
+
+    count
+  end
+
+  def remove_user(%User{} = user) do
+    Repo.transact(fn ->
+      household =
+        Repo.one!(from h in Household, where: h.id == ^user.household_id, lock: "FOR UPDATE")
+
+      shared? =
+        Repo.exists?(from u in User, where: u.household_id == ^household.id and u.id != ^user.id)
+
+      if shared? do
+        Repo.delete!(user)
+        {:ok, :household_kept}
+      else
+        Repo.delete!(household)
+        {:ok, :household_deleted}
+      end
+    end)
+  end
+
   # Everything that depends on the address being known happens in the task, so that
   # neither the answer nor its timing shows whether it is.
   def send_login_code(email) when is_binary(email) do

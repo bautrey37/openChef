@@ -1,0 +1,122 @@
+defmodule OpenChef.OperatorTest do
+  use OpenChef.DataCase, async: true
+
+  import OpenChef.AccountsFixtures
+
+  alias OpenChef.{Accounts, Operator, Pantries, Settings}
+  alias OpenChef.Accounts.{Household, LoginCode, Scope, User, UserToken}
+
+  defp count(schema), do: Repo.aggregate(schema, :count)
+
+  describe "invite" do
+    test "adds a person who can then sign in, with a household of their own" do
+      email = unique_user_email()
+      other = user_fixture()
+
+      assert {:ok, message} = Operator.run("invite", [email])
+      assert message =~ email
+
+      user = Accounts.get_user_by_email(email)
+      assert user.household_id != other.household_id
+
+      code = Accounts.create_login_code(user)
+      assert {:ok, _} = Accounts.log_in_with_code(email, code)
+    end
+
+    test "an address that is already a user, in any case, changes nothing" do
+      user = user_fixture()
+      before = {count(User), count(Household)}
+
+      assert {:error, message} = Operator.run("invite", [String.upcase(user.email)])
+      assert message =~ "already a user"
+      assert {count(User), count(Household)} == before
+    end
+
+    test "something that isn't an address changes nothing" do
+      before = {count(User), count(Household)}
+
+      assert {:error, message} = Operator.run("invite", ["ana"])
+      assert message =~ "isn't a valid email address"
+      assert {count(User), count(Household)} == before
+    end
+  end
+
+  describe "sign-out" do
+    test "ends every session and any unused code, and keeps the data" do
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      {:ok, _} = Pantries.update_pantry(scope, %{text: "rice"})
+      {phone, _} = Accounts.create_api_token(user)
+      {laptop, _} = Accounts.create_api_token(user)
+      code = Accounts.create_login_code(user)
+      {other, _} = Accounts.create_api_token(user_fixture())
+
+      assert {:ok, message} = Operator.run("sign-out", [user.email])
+      assert message =~ "2 sessions"
+
+      refute Accounts.get_user_by_api_token(phone)
+      refute Accounts.get_user_by_api_token(laptop)
+      assert Accounts.get_user_by_api_token(other)
+      assert {:error, :invalid_code} = Accounts.log_in_with_code(user.email, code)
+
+      new_code = Accounts.create_login_code(user)
+      assert {:ok, _} = Accounts.log_in_with_code(user.email, new_code)
+      assert Pantries.get_pantry(scope).text == "rice"
+    end
+  end
+
+  describe "remove" do
+    test "a person alone in their household goes with all their data, pending code included" do
+      kept = user_fixture()
+      user = user_fixture()
+      scope = Scope.for_user(user)
+      {:ok, _} = Pantries.update_pantry(scope, %{text: "rice"})
+      {:ok, _} = Settings.update_settings(scope, %{household_size: 3})
+      {token, _} = Accounts.create_api_token(user)
+      Accounts.create_login_code(user)
+
+      assert {:ok, message} = Operator.run("remove", [user.email])
+      assert message =~ "household's data"
+
+      refute Accounts.get_user_by_api_token(token)
+      refute Repo.get(Household, user.household_id)
+      for schema <- [Pantries.Pantry, Settings.HouseholdSettings], do: assert(count(schema) == 0)
+      for schema <- [LoginCode, UserToken], do: assert(count(schema) == 0)
+      assert Accounts.get_user_by_email(kept.email)
+    end
+
+    test "a shared household keeps its data" do
+      user = user_fixture()
+      {:ok, _} = Pantries.update_pantry(Scope.for_user(user), %{text: "rice"})
+
+      partner =
+        %User{household_id: user.household_id}
+        |> User.registration_changeset(valid_user_attributes())
+        |> Repo.insert!()
+
+      assert {:ok, message} = Operator.run("remove", [user.email])
+      assert message =~ "Someone else"
+
+      refute Accounts.get_user_by_email(user.email)
+      assert Pantries.get_pantry(Scope.for_user(partner)).text == "rice"
+    end
+  end
+
+  for name <- ["sign-out", "remove"] do
+    test "#{name} on an unknown address says so and changes nothing" do
+      user = user_fixture()
+      {token, _} = Accounts.create_api_token(user)
+
+      assert {:error, message} = Operator.run(unquote(name), ["nobody@example.com"])
+      assert message =~ "isn't a user"
+      assert Accounts.get_user_by_api_token(token)
+    end
+  end
+
+  test "a command without an address shows how to use it" do
+    for name <- ["invite", "sign-out", "remove"] do
+      assert {:error, "Usage: bin/" <> _} = Operator.run(name, [])
+      assert {:error, "Usage: bin/" <> _} = Operator.run(name, ["a@example.com", "b@example.com"])
+    end
+  end
+end
