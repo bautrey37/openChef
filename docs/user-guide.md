@@ -1,15 +1,39 @@
 # User guide
 
-How to use openChef once someone in your household runs the server. To set one up, see [Self-hosting](../README.md#self-hosting) in the README.
+How to use openChef. It runs on a server: either one you were invited to, or one you or someone in your household runs. To set one up, see [Self-hosting](../README.md#self-hosting) in the README.
 
 ## Get started
 
-You need Tailscale on your device, logged in with an account the server knows. Whoever runs the server adds your Tailscale login as a user. There are no passwords.
+There are no passwords. How you sign in depends on the server.
 
-- **Phone:** install the `.apk` from the latest release under **Releases**. At login, enter the server's full address, such as `https://openchef.<your tailnet>.ts.net`.
-- **Browser:** open the server's address. Leave the address field empty and log in.
+### You were invited by email
+
+- **Browser:** open the address in your invitation. This works on any phone or computer, and is the only way on an iPhone.
+- **Android app:** [install it](#install-the-android-app), then use **Sign in with email** on the first screen.
+
+Enter the email address that was invited, tap **Email me a code**, and type the 6 digits from the email. A code works once, for 10 minutes, and only the newest one works. You stay signed in until you haven't opened openChef for 30 days.
+
+If no code arrives, look in your spam folder and check the address for typing mistakes. openChef doesn't say whether an address was invited, so ask the person who invited you which one they added.
+
+### Your household runs the server
+
+You need Tailscale on your device, on and logged in with an account the server knows. Whoever runs the server adds your Tailscale login.
+
+- **Browser:** open the server's address, such as `https://openchef.<your tailnet>.ts.net`, and tap **Log in**.
+- **Android app:** [install it](#install-the-android-app), tap **Connect to my server**, and enter the part of the address between `https://` and `.ts.net`, such as `openchef.yak-bebop`. To find it, open the Tailscale app and tap the `openchef` machine: its full name is listed with its addresses. You can also paste the whole address.
+
+If your server isn't on Tailscale, tap **Not on Tailscale?** and enter its full address.
 
 If login says the server doesn't know you, your Tailscale login hasn't been added yet.
+
+### Install the Android app
+
+1. On your phone, open the [latest release](https://github.com/bautrey37/openChef/releases/latest) and tap the `.apk` file under **Assets**.
+2. Your browser may warn that the file could be harmful, because it doesn't come from Google Play. Choose to download it anyway.
+3. Open the file. The first time, Android says your browser isn't allowed to install apps: tap **Settings**, allow it, and go back.
+4. Tap **Install**. If Google Play Protect offers to scan the app, let it.
+
+The wording differs between phones. After this, the app [updates itself](#updates).
 
 ## Pantry
 
@@ -77,3 +101,30 @@ The phone app asks GitHub for the latest release when it starts and when you ope
 The browser version updates with the server, so it never checks.
 
 **Report a problem** opens GitHub's issue form with your app and Android versions filled in. openChef sends nothing itself, and you need a GitHub account to send the report.
+
+## Your data on a hosted server
+
+This is about servers you sign in to with an email address. On a server your household runs, everything stays on that server, apart from what recipes and pantry updates send to Anthropic.
+
+**What the server stores**
+
+- Your email address, when you were added, and when you first and last signed in.
+- Your pantry and settings.
+- How many requests your household sent to the AI each day.
+- A scrambled copy of your session and of the code you were sent, which can't be turned back into the original.
+
+The recipe you're working on and its conversation stay on your device. The server passes them to the AI and doesn't keep them.
+
+The person who runs the server can read what it stores.
+
+**Who else receives data**
+
+- **Anthropic** gets your messages, pantry, household size, equipment and the open recipe, to write recipes and pantry updates. It doesn't get your email address.
+- **Resend** gets your email address and the code, to send the email.
+- **Cloudflare** carries everything between you and the server, so it sees your IP address and the traffic.
+
+The app itself also contacts others for [dictation](#dictation) and [updates](#updates).
+
+**Have it deleted**
+
+Ask the person who invited you. They delete your address, pantry, settings and counts from the server at once. If you share a household with someone who stays, the household's pantry, settings and counts are kept. Backups are deleted after 30 days. Logging out clears the recipe from your device.

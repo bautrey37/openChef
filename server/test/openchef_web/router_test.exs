@@ -1,7 +1,12 @@
 defmodule OpenChefWeb.RouterTest do
   use OpenChefWeb.ConnCase, async: true
 
-  @public [{"POST", "/api/session/tailscale"}]
+  @public [
+    {"GET", "/api/session/method"},
+    {"POST", "/api/session/code"},
+    {"POST", "/api/session/email"},
+    {"POST", "/api/session/tailscale"}
+  ]
 
   test "every API route except login needs a token", %{conn: conn} do
     routes =

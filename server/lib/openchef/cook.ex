@@ -42,7 +42,8 @@ defmodule OpenChef.Cook do
           {:ok, map()} | {:error, Ecto.Changeset.t()} | {:error, AI.error()}
   def take_turn(%Scope{} = scope, params) do
     with {:ok, request} <- validate(params),
-         {:ok, turn} <- AI.generate_object(@system, prompt(scope, request), Schema.turn()) do
+         {:ok, turn} <-
+           AI.generate_object(scope, @system, prompt(scope, request), Schema.turn()) do
       {:ok, clean_turn(turn)}
     end
   end

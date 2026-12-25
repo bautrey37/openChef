@@ -5,13 +5,23 @@ defmodule OpenChef.AI do
 
   require Logger
 
+  alias OpenChef.Accounts.Scope
+  alias OpenChef.AI.Allowance
+
   @api_version "2026-10-21"
   @max_tokens 16_000
+  # Cloudflare, in front of a hosted server, gives up on an answer after 125 seconds.
+  @timeout_in_ms 110_000
 
-  @type error :: :not_configured | :unavailable | :refused | :incomplete | :invalid_output
+  @type error ::
+          :daily_limit | :not_configured | :unavailable | :refused | :incomplete | :invalid_output
 
-  @spec generate_object(String.t(), String.t(), map()) :: {:ok, map()} | {:error, error()}
-  def generate_object(system, prompt, schema) do
+  @spec generate_object(%Scope{}, String.t(), String.t(), map()) ::
+          {:ok, map()} | {:error, error()}
+  def generate_object(%Scope{} = scope, system, prompt, schema),
+    do: Allowance.spend(scope, fn -> request_object(system, prompt, schema) end)
+
+  defp request_object(system, prompt, schema) do
     config = Application.fetch_env!(:openchef, __MODULE__)
 
     with {:ok, api_key} <- api_key(config) do
@@ -34,7 +44,7 @@ defmodule OpenChef.AI do
       system_prompt: system,
       max_tokens: @max_tokens,
       reasoning_effort: Keyword.fetch!(config, :effort),
-      receive_timeout: 180_000,
+      receive_timeout: @timeout_in_ms,
       max_retries: 0,
       provider_options: [anthropic_version: @api_version],
       req_http_options: Keyword.get(config, :req_options, [])

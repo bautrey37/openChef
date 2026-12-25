@@ -181,6 +181,12 @@ defmodule OpenChefWeb.CookControllerTest do
       refute_received {:claude_request, _headers, _request}
     end
 
+    test "returns 502 when Claude takes too long", %{conn: conn} do
+      Req.Test.stub(OpenChef.AI, &Req.Test.transport_error(&1, :timeout))
+      conn = post(conn, ~p"/api/cook/turns", %{message: "Hi"})
+      assert %{"errors" => %{"ai" => "unavailable"}} = json_response(conn, 502)
+    end
+
     test "returns 503 when Claude rejects the API key", %{conn: conn} do
       stub_claude({401, %{"type" => "error"}})
       conn = post(conn, ~p"/api/cook/turns", %{message: "Hi"})

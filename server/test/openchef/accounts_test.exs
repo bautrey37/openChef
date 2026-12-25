@@ -48,13 +48,18 @@ defmodule OpenChef.AccountsTest do
       %{user: user, token: token, expires_at: expires_at}
     end
 
-    test "a new token finds its user and expires in 7 days", %{user: user} = ctx do
+    test "a new token finds its user and expires in 30 days", %{user: user} = ctx do
       assert Accounts.get_user_by_api_token(ctx.token).id == user.id
-      assert DateTime.diff(ctx.expires_at, DateTime.utc_now(), :day) in 6..7
+      assert DateTime.diff(ctx.expires_at, DateTime.utc_now(), :day) in 29..30
     end
 
-    test "a token older than 7 days is rejected", %{token: token} do
-      age_token(token, 8)
+    test "a token works until it expires", %{user: user, token: token} do
+      age_token(token, 29)
+      assert Accounts.get_user_by_api_token(token).id == user.id
+    end
+
+    test "a token older than 30 days is rejected", %{token: token} do
+      age_token(token, 31)
       refute Accounts.get_user_by_api_token(token)
     end
 
@@ -63,22 +68,41 @@ defmodule OpenChef.AccountsTest do
       refute Accounts.get_user_by_api_token(nil)
     end
 
-    test "refresh replaces the token", %{user: user, token: token} do
-      {:ok, {new_token, _expires_at}} = Accounts.refresh_api_token(token)
+    test "refresh extends the same token to 30 days from now", %{user: user, token: token} do
+      age_token(token, 29)
+      {:ok, {refreshed_user, expires_at}} = Accounts.refresh_api_token(token)
 
-      assert Accounts.get_user_by_api_token(new_token).id == user.id
-      refute Accounts.get_user_by_api_token(token)
-      assert {:error, :invalid_token} = Accounts.refresh_api_token(token)
+      assert refreshed_user.id == user.id
+      assert DateTime.diff(expires_at, DateTime.utc_now(), :day) in 29..30
+
+      age_token(token, 29)
+      assert Accounts.get_user_by_api_token(token).id == user.id
+    end
+
+    test "a token can be refreshed twice", %{user: user, token: token} do
+      assert {:ok, _} = Accounts.refresh_api_token(token)
+      assert {:ok, _} = Accounts.refresh_api_token(token)
+      assert Accounts.get_user_by_api_token(token).id == user.id
+    end
+
+    test "refresh leaves the user's other tokens alone", %{user: user, token: token} do
+      {other, _expires_at} = Accounts.create_api_token(user)
+      age_token(other, 29)
+      {:ok, _} = Accounts.refresh_api_token(token)
+
+      age_token(other, 2)
+      refute Accounts.get_user_by_api_token(other)
     end
 
     test "an expired token cannot be refreshed", %{token: token} do
-      age_token(token, 8)
+      age_token(token, 31)
       assert {:error, :invalid_token} = Accounts.refresh_api_token(token)
     end
 
     test "delete revokes the token", %{token: token} do
       assert :ok = Accounts.delete_api_token(token)
       refute Accounts.get_user_by_api_token(token)
+      assert {:error, :invalid_token} = Accounts.refresh_api_token(token)
     end
   end
 end

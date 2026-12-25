@@ -21,8 +21,13 @@ defmodule OpenChefWeb.UserAuth do
     end
   end
 
+  def sign_in_method do
+    if Application.get_env(:openchef, :email_login, false), do: :email, else: :tailscale
+  end
+
   def tailscale_login(conn) do
-    with true <- Application.get_env(:openchef, :trust_tailscale_identity, false),
+    with :tailscale <- sign_in_method(),
+         true <- Application.get_env(:openchef, :trust_tailscale_identity, false),
          [login] <- get_req_header(conn, "tailscale-user-login") do
       login
     else
