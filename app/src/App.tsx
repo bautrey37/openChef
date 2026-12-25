@@ -15,7 +15,7 @@ import { checkForUpdate, useUpdate } from './update'
 type State =
   | { status: 'loading' }
   | { status: 'signedOut'; server: string }
-  | { status: 'signedIn'; connection: api.Connection }
+  | { status: 'signedIn'; connection: api.Connection; email: string | null }
 
 const DEFAULT_SERVER: string = import.meta.env.VITE_API_URL ?? ''
 
@@ -25,18 +25,20 @@ async function restoreSession(requireServer: boolean, hosted: string): Promise<S
     (requireServer && fromStored(await storage.loadServer(), hosted)) || DEFAULT_SERVER
   const token = await storage.loadToken()
   if (!token) return { status: 'signedOut', server }
+  const email = await storage.loadEmail()
 
   try {
     const { token: fresh } = await api.refresh({ server, token })
     await storage.saveToken(fresh)
-    return { status: 'signedIn', connection: { server, token: fresh } }
+    return { status: 'signedIn', connection: { server, token: fresh }, email }
   } catch (error) {
     if (api.isUnauthorized(error)) {
       await storage.clearToken()
+      await storage.clearEmail()
       return { status: 'signedOut', server }
     }
     // Offline: keep the stored token; the screen shows the network error.
-    return { status: 'signedIn', connection: { server, token } }
+    return { status: 'signedIn', connection: { server, token }, email }
   }
 }
 
@@ -75,14 +77,17 @@ export default function App({
     }
   }, [connection])
 
-  const handleLoggedIn = useCallback(async (connection: api.Connection) => {
+  const handleLoggedIn = useCallback(async (connection: api.Connection, email?: string) => {
     await storage.saveServer(toStored(connection.server, hostedServer))
     await storage.saveToken(connection.token)
-    setState({ status: 'signedIn', connection })
+    if (email) await storage.saveEmail(email)
+    else await storage.clearEmail()
+    setState({ status: 'signedIn', connection, email: email ?? null })
   }, [hostedServer])
 
   const signOut = useCallback(async () => {
     await storage.clearToken()
+    await storage.clearEmail()
     clearSession()
     setUnits(null)
     setTab('cook')
@@ -138,6 +143,7 @@ export default function App({
             <div className="shell__view" hidden={tab !== 'settings'}>
               <SettingsScreen
                 connection={state.connection}
+                email={state.email}
                 shown={tab === 'settings'}
                 onUnauthorized={signOut}
                 onUnits={setUnits}

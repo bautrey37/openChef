@@ -69,7 +69,7 @@ Rotation made a copied token die at the owner's next app start. Without it, a co
 | `POST /api/session/email` `{email, code}` | no | 201 with the token, 401 or 429 |
 | `POST /api/session/tailscale` | no | unchanged |
 
-Token answers gain `email`, which Settings shows. The email routes answer 404 on a Tailscale server.
+Token answers gain `email`. After an email sign-in the app stores it beside the token, and Settings shows it. The email routes answer 404 on a Tailscale server.
 
 ### Daily allowance
 

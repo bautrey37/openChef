@@ -11,7 +11,8 @@ type Props = {
   initialServer: string
   /** The server the phone app offers email sign-in to. Null in a browser. */
   hostedServer: string | null
-  onLoggedIn: (connection: Connection) => void
+  /** The email is given only when it was used to sign in. */
+  onLoggedIn: (connection: Connection, email?: string) => void
 }
 
 type Step =
@@ -44,9 +45,9 @@ export function LoginScreen({ initialServer, hostedServer, onLoggedIn }: Props) 
     setStep({ kind: 'code', pending })
   }
 
-  function finish(connection: Connection) {
+  function finish(connection: Connection, email?: string) {
     savePendingCode(null)
-    onLoggedIn(connection)
+    onLoggedIn(connection, email)
   }
 
   let back: (() => void) | null = null

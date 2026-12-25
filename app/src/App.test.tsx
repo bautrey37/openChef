@@ -17,6 +17,9 @@ vi.mock('./storage', () => ({
     loadToken: async () => stored.get('token') ?? null,
     saveToken: async (value: string) => void stored.set('token', value),
     clearToken: async () => void stored.delete('token'),
+    loadEmail: async () => stored.get('email') ?? null,
+    saveEmail: async (value: string) => void stored.set('email', value),
+    clearEmail: async () => void stored.delete('email'),
   },
 }))
 
@@ -776,6 +779,51 @@ describe('settings', () => {
 
     expect(await screen.findByText(/household size must be less than or equal to 20/)).toBeInTheDocument()
     expect(screen.getByText('Cooking for 2 people')).toBeInTheDocument()
+  })
+
+  it('shows the address on a server with email sign-in, until logging out', async () => {
+    stored.clear()
+    fakeServer({
+      'GET /api/session/method': () => json({ method: 'email' }),
+      'POST /api/session/code': () => json({}, 202),
+      'POST /api/session/email': () =>
+        json({ token: 't1', expires_at: 'x', email: 'ana@example.com' }, 201),
+      'POST /api/session/refresh': () => token('t2'),
+      'GET /api/settings': () => json(DEFAULT_SETTINGS),
+      'DELETE /api/session': () => new Response(null, { status: 204 }),
+    })
+    const user = userEvent.setup()
+    const { unmount } = render(<App requireServer={false} />)
+    await user.type(await screen.findByLabelText('Email'), 'Ana@example.com{Enter}')
+    await user.type(await screen.findByLabelText('6-digit code'), '123456')
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
+    expect(await screen.findByText('ana@example.com')).toBeInTheDocument()
+    expect(screen.queryByText('Logged in with Tailscale')).toBeNull()
+    unmount()
+
+    await openSettings()
+    expect(screen.getByText('ana@example.com')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    expect(await screen.findByLabelText('Email')).toHaveValue('')
+    expect(stored.has('email')).toBe(false)
+  })
+
+  it('says Tailscale on a Tailscale server, even though it answers with an email', async () => {
+    stored.clear()
+    fakeServer({
+      'GET /api/session/method': () => json({ method: 'tailscale' }),
+      'POST /api/session/tailscale': () =>
+        json({ token: 't1', expires_at: 'x', email: 'ana@example.com' }, 201),
+      'GET /api/settings': () => json(DEFAULT_SETTINGS),
+    })
+    const user = userEvent.setup()
+    render(<App requireServer={false} />)
+    await user.click(await screen.findByRole('button', { name: 'Log in' }))
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
+
+    expect(await screen.findByText('Logged in with Tailscale')).toBeInTheDocument()
+    expect(screen.queryByText('ana@example.com')).toBeNull()
   })
 
   it('opens About & updates and goes back', async () => {

@@ -363,6 +363,11 @@ textarea::placeholder {
   text-decoration-thickness: 2px;
 }
 
+.settings-email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Login */
 
 .code-input {

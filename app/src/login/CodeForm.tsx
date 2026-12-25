@@ -8,7 +8,7 @@ const LENGTH = 6
 
 type Props = {
   pending: PendingCode
-  onLoggedIn: (connection: Connection) => void
+  onLoggedIn: (connection: Connection, email: string) => void
   onOtherEmail: () => void
 }
 
@@ -24,7 +24,7 @@ export function CodeForm({ pending: { server, email }, onLoggedIn, onOtherEmail 
     setResent(false)
     void attempt(
       () => loginWithCode(server, email, digits),
-      ({ token }) => onLoggedIn({ server, token }),
+      (answer) => onLoggedIn({ server, token: answer.token }, answer.email ?? email),
       codeError,
     )
   }
