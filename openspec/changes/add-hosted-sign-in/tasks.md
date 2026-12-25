@@ -26,7 +26,7 @@
 - [x] 4.1 Mock up the email, code and server address steps, the phone app's first screen, the errors, the account row and the daily limit message; verify the user approves them before 4.2 starts
 - [x] 4.2 Add the new calls to `api.ts`; verify `api.test.ts`, including a 404 from the method route
 - [x] 4.3 Build the login steps; verify tests for the browser, a Tailscale server, an older server, a wrong code and a reload at the code step
-- [ ] 4.4 Build the phone app's first screen, the address step with its fixed `https://` and `.ts.net`, and the full address field; verify tests for a first start, a logout from each kind of server, an install that already has a stored address, a changed hosted address, a pasted whole address, a full address with and without `https://`, one that can't be reached and one that isn't openChef
+- [x] 4.4 Build the phone app's first screen, the address step with its fixed `https://` and `.ts.net`, and the full address field; verify tests for a first start, a logout from each kind of server, an install that already has a stored address, a changed hosted address, a pasted whole address, a full address with and without `https://`, one that can't be reached and one that isn't openChef
 - [ ] 4.5 Show the address in the Settings account row; verify a test for each method
 - [ ] 4.6 Update the user guide's Get started section and the login text in the README, with separate steps for invited testers (browser, or installing the APK past Android's warnings) and self-hosters, including where the Tailscale app shows the address; verify they match the built screens and a real phone
 

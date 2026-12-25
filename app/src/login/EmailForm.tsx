@@ -11,7 +11,7 @@ type Props = {
 
 export function EmailForm({ server, children, onSent }: Props) {
   const [email, setEmail] = useState('')
-  const { busy, error, setError, attempt } = useAttempt(emailError)
+  const { busy, error, setError, attempt } = useAttempt()
   const id = useId()
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -21,6 +21,7 @@ export function EmailForm({ server, children, onSent }: Props) {
     void attempt(
       () => requestCode(server, address),
       () => onSent(address),
+      emailError,
     )
   }
 

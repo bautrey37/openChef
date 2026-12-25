@@ -19,7 +19,7 @@ export function BrowserLogin({ server, onSent, onLoggedIn }: Props) {
     let active = true
     signInMethod(server).then(
       (found) => active && setMethod(found),
-      (error) => active && setProblem(connectError(error)),
+      (error) => active && setProblem(connectError(error, server)),
     )
     return () => {
       active = false
@@ -49,13 +49,14 @@ export function BrowserLogin({ server, onSent, onLoggedIn }: Props) {
 }
 
 function TailscaleForm({ server, onLoggedIn }: Pick<Props, 'server' | 'onLoggedIn'>) {
-  const { busy, error, attempt } = useAttempt(connectError)
+  const { busy, error, attempt } = useAttempt()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     void attempt(
       () => login(server),
       ({ token }) => onLoggedIn({ server, token }),
+      (caught) => connectError(caught, server),
     )
   }
 

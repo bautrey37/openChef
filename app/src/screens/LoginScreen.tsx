@@ -9,30 +9,39 @@ import { type PendingCode, loadPendingCode, savePendingCode } from '../login/pen
 
 type Props = {
   initialServer: string
-  requireServer: boolean
+  /** The server the phone app offers email sign-in to. Null in a browser. */
+  hostedServer: string | null
   onLoggedIn: (connection: Connection) => void
 }
 
 type Step =
-  | { kind: 'start' }
+  | { kind: 'browser' }
+  | { kind: 'choice' }
+  | { kind: 'address' }
   | { kind: 'email'; server: string }
   | { kind: 'code'; pending: PendingCode }
 
-export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props) {
+export function LoginScreen({ initialServer, hostedServer, onLoggedIn }: Props) {
+  const ownServer = initialServer === hostedServer ? '' : initialServer
   const [step, setStep] = useState<Step>(() => {
     const pending = loadPendingCode()
-    return pending ? { kind: 'code', pending } : { kind: 'start' }
+    if (pending) return { kind: 'code', pending }
+    if (hostedServer === null) return { kind: 'browser' }
+    return { kind: ownServer ? 'address' : 'choice' }
   })
-  const [address, setAddress] = useState(initialServer)
-
-  function waitForCode(pending: PendingCode) {
-    savePendingCode(pending)
-    setStep({ kind: 'code', pending })
-  }
+  const [address, setAddress] = useState(() =>
+    step.kind === 'code' && step.pending.server !== hostedServer ? step.pending.server : ownServer,
+  )
 
   function askEmail(server: string) {
     savePendingCode(null)
-    setStep({ kind: 'email', server })
+    setStep(server === hostedServer ? { kind: 'choice' } : { kind: 'email', server })
+  }
+
+  function waitForCode(server: string, email: string) {
+    const pending = { server, email }
+    savePendingCode(pending)
+    setStep({ kind: 'code', pending })
   }
 
   function finish(connection: Connection) {
@@ -40,12 +49,58 @@ export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props)
     onLoggedIn(connection)
   }
 
-  useBack(step.kind === 'code', () => step.kind === 'code' && askEmail(step.pending.server))
-  useBack(step.kind === 'email' && requireServer, () => setStep({ kind: 'start' }))
+  let back: (() => void) | null = null
+  if (step.kind === 'address') back = () => setStep({ kind: 'choice' })
+  if (step.kind === 'email' && hostedServer !== null) back = () => setStep({ kind: 'address' })
+  if (step.kind === 'code') back = () => askEmail(step.pending.server)
+  useBack(back !== null, () => back?.())
 
   return (
     <main className="screen screen--center">
       <h1 className="brand">openChef</h1>
+      {step.kind === 'browser' && (
+        <BrowserLogin
+          server={initialServer}
+          onSent={(email) => waitForCode(initialServer, email)}
+          onLoggedIn={finish}
+        />
+      )}
+      {step.kind === 'choice' && hostedServer !== null && (
+        <>
+          <EmailForm server={hostedServer} onSent={(email) => waitForCode(hostedServer, email)}>
+            <div>
+              <h2 className="login-title">Sign in with email</h2>
+              <p className="hint">Invite-only for now.</p>
+            </div>
+          </EmailForm>
+          <div className="card form">
+            <div>
+              <h2 className="login-title">Use your own server</h2>
+              <p className="hint">For an openChef server you or your household run.</p>
+            </div>
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={() => setStep({ kind: 'address' })}
+            >
+              Connect to my server
+            </button>
+          </div>
+        </>
+      )}
+      {step.kind === 'address' && (
+        <AddressForm
+          initialServer={address}
+          onEmail={(server) => {
+            setAddress(server)
+            askEmail(server)
+          }}
+          onLoggedIn={finish}
+        />
+      )}
+      {step.kind === 'email' && (
+        <EmailForm server={step.server} onSent={(email) => waitForCode(step.server, email)} />
+      )}
       {step.kind === 'code' && (
         <CodeForm
           pending={step.pending}
@@ -53,40 +108,11 @@ export function LoginScreen({ initialServer, requireServer, onLoggedIn }: Props)
           onOtherEmail={() => askEmail(step.pending.server)}
         />
       )}
-      {step.kind === 'email' && (
-        <>
-          <EmailForm
-            server={step.server}
-            onSent={(email) => waitForCode({ server: step.server, email })}
-          />
-          {requireServer && (
-            <button
-              type="button"
-              className="text-button text-button--muted login-back"
-              onClick={() => setStep({ kind: 'start' })}
-            >
-              Back
-            </button>
-          )}
-        </>
+      {back && step.kind !== 'code' && (
+        <button type="button" className="text-button text-button--muted login-back" onClick={back}>
+          Back
+        </button>
       )}
-      {step.kind === 'start' &&
-        (requireServer ? (
-          <AddressForm
-            initialServer={address}
-            onEmail={(server) => {
-              setAddress(server)
-              askEmail(server)
-            }}
-            onLoggedIn={finish}
-          />
-        ) : (
-          <BrowserLogin
-            server={initialServer}
-            onSent={(email) => waitForCode({ server: initialServer, email })}
-            onLoggedIn={finish}
-          />
-        ))}
     </main>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export function useAttempt(describe: (error: unknown) => string) {
+export function useAttempt() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const latest = useRef(0)
@@ -13,7 +13,11 @@ export function useAttempt(describe: (error: unknown) => string) {
   )
 
   // An answer that arrives after the step was left, or after a newer attempt, is dropped.
-  async function attempt<T>(work: () => Promise<T>, done: (result: T) => void) {
+  async function attempt<T>(
+    work: () => Promise<T>,
+    done: (result: T) => void,
+    describe: (error: unknown) => string,
+  ) {
     const id = ++latest.current
     setError(null)
     setBusy(true)

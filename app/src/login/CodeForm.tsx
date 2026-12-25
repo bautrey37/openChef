@@ -15,7 +15,7 @@ type Props = {
 export function CodeForm({ pending: { server, email }, onLoggedIn, onOtherEmail }: Props) {
   const [code, setCode] = useState('')
   const [resent, setResent] = useState(false)
-  const { busy, error, setError, attempt } = useAttempt(codeError)
+  const { busy, error, setError, attempt } = useAttempt()
   const id = useId()
 
   function logIn(digits: string) {
@@ -25,6 +25,7 @@ export function CodeForm({ pending: { server, email }, onLoggedIn, onOtherEmail 
     void attempt(
       () => loginWithCode(server, email, digits),
       ({ token }) => onLoggedIn({ server, token }),
+      codeError,
     )
   }
 
@@ -42,6 +43,7 @@ export function CodeForm({ pending: { server, email }, onLoggedIn, onOtherEmail 
         setCode('')
         setResent(true)
       },
+      codeError,
     )
   }
 
