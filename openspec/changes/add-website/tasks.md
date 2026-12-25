@@ -7,14 +7,14 @@
 
 ## 2. Site
 
-- [ ] 2.1 Set up Astro in `website/` and publish the four files with rewritten links and resized screenshots; verify a link to a missing file fails the build
-- [ ] 2.2 Build the home page, page header, footer and 404 page; verify at phone and desktop width, in light and dark mode, and without JavaScript
-- [ ] 2.3 Add descriptions, the preview image, `robots.txt` and the sitemap; verify every internal link and anchor resolves in the built site and no page requests another host
+- [x] 2.1 Set up Astro in `website/` and publish the four files with rewritten links and resized screenshots; verify a link to a missing file fails the build
+- [x] 2.2 Build the home page, page header, footer and 404 page; verify at phone and desktop width, in light and dark mode, and without JavaScript
+- [x] 2.3 Add descriptions, the preview image, `robots.txt` and the sitemap; verify every internal link and anchor resolves in the built site and no page requests another host
 - [ ] 2.4 Add the CI job, Dependabot entry and AGENTS.md notes; verify the job's commands pass locally
 
 ## 3. Go live
 
-- [ ] 3.1 Add `wrangler.jsonc` with the custom domain; verify with `wrangler deploy --dry-run`
+- [x] 3.1 Add `wrangler.jsonc` with the custom domain; verify with `wrangler deploy --dry-run`
 - [ ] 3.2 Connect the repo in Cloudflare Workers Builds as `openchef-website`, with root directory `website`, build command `pnpm build` and deploy command `npx wrangler deploy`; verify a push to `main` deploys and `https://openchef.autrey.dev` answers
 - [ ] 3.3 Check the live site for injected scripts and cookies, since Cloudflare can add its own analytics; verify pages match the build
 - [ ] 3.4 Link the site from the GitHub repo and from autrey.dev; verify both links

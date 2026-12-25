@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets'
+import cookDesktop from '../../../docs/images/cook-desktop.webp'
+import cookIdeas from '../../../docs/images/cook-ideas.webp'
+import cookView from '../../../docs/images/cook-view.webp'
+import pantryUpdate from '../../../docs/images/pantry-update.webp'
+import recipe from '../../../docs/images/recipe.webp'
+import Base from '../layouts/Base.astro'
+import { latestVersion } from '../lib/docs'
+import { LATEST_RELEASE, REPO } from '../lib/pages'
+
+const { version, date } = await latestVersion()
+const released = date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+
+const steps = [
+  {
+    title: 'Say what’s in the kitchen',
+    text: 'The pantry is plain text, with no amounts or expiry dates. Type or dictate “bought eggs, used up the spinach” and openChef proposes the edits.',
+    image: pantryUpdate,
+    alt: 'Proposed pantry edits: rice vinegar added to staples, mushrooms added to use up and half a lemon taken out',
+    top: '-54%',
+  },
+  {
+    title: 'Pick one of three ideas',
+    text: 'Ask what you can cook tonight. The ideas start from what needs using up, and the recipe fits your household and the equipment you own.',
+    image: cookIdeas,
+    alt: 'Three recipe ideas that use up spinach, lemon and chicken',
+  },
+  {
+    title: 'Cook it step by step',
+    text: 'The screen stays on, each step shows the amounts it needs, and steps with a wait have a timer.',
+    image: cookView,
+    alt: 'Step 3 of 5, Simmer, with 400 ml of chicken stock and a running timer',
+  },
+]
+---
+
+<Base
+  title="openChef: cook from what you already have"
+  description="A self-hosted kitchen app. Keep a short pantry, get AI recipes that use it up, and cook step by step on your phone. Free and open source."
+>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <h1>Cook from what you already have</h1>
+        <p>
+          openChef keeps a short pantry, asks AI for recipes that use it up, and takes you through the cooking on your phone. It runs on your own server.
+        </p>
+        <p class="actions">
+          <a class="button button--light" href="/docs/self-hosting/">Set up your server</a>
+          <a class="button button--outline" href={LATEST_RELEASE}>Get the Android app</a>
+        </p>
+        <p class="hero__status">Free and open source. An early release, so expect changes.</p>
+      </div>
+      <div class="hero__scene">
+        <div class="note">
+          <p><strong>Staples</strong>rice, oats, olive oil, garlic, onions, eggs</p>
+          <p><strong>Use up</strong><mark>spinach</mark>, <mark>half a lemon</mark>, <mark>leftover chicken</mark></p>
+          <p><strong>Swaps</strong>honey for sugar, not in baking</p>
+        </div>
+        <div class="phone">
+          <Image
+            src={recipe}
+            alt="The recipe made from that pantry: lemony chicken and spinach rice, marked as using up the spinach, lemon and leftover chicken"
+            width={300}
+            densities={[1, 2]}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2>From pantry to plate</h2>
+    <ol class="steps">
+      {steps.map(({ title, text, image, alt, top }) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <div class="phone"><Image src={image} alt={alt} width={300} densities={[1, 2]} style={{ marginTop: top }} /></div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section section--surface">
+    <div class="wrap split">
+      <div>
+        <h2>Change a recipe by asking</h2>
+        <p>
+          Say “make it vegetarian”, “no oven” or “I only have 20 minutes”. The recipe updates and <span class="changed">marks what changed</span>, and you keep it or undo it.
+        </p>
+        <p>It works in the Android app and in any browser. On a computer, the conversation sits beside the recipe.</p>
+        <p><a href="/docs/user-guide/">Read the user guide</a></p>
+      </div>
+      <div class="screen">
+        <Image
+          src={cookDesktop}
+          alt="openChef on a computer, with the conversation beside the recipe"
+          widths={[480, 800, 1280]}
+          sizes="(min-width: 60rem) 40rem, 92vw"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section pair">
+    <div>
+      <h2>What you need</h2>
+      <ul class="needs">
+        <li><strong>A computer that stays on, with Docker.</strong> A home server or a small rented one.</li>
+        <li><strong>Tailscale.</strong> It connects your phone to your server, so nothing is open to the internet and there are no passwords.</li>
+        <li><strong>An Anthropic API key.</strong> Recipes come from Claude, and you pay Anthropic for what you use.</li>
+        <li><strong>An Android phone or any browser.</strong> There is no iPhone app yet.</li>
+      </ul>
+      <p><a class="button" href="/docs/self-hosting/">Set up your server</a></p>
+    </div>
+    <div>
+      <h2>What leaves your server</h2>
+      <p>
+        When you ask for a recipe, your server sends Anthropic your message, the conversation, your pantry, your household size and your equipment. When you add a pantry note, it sends the note and the pantry.
+      </p>
+      <p>Your pantry and settings are stored on your server. There are no openChef accounts, ads or tracking.</p>
+      <p><a href="/privacy/">See everything openChef sends</a></p>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="wrap narrow">
+      <h2>Early, and built in the open</h2>
+      <p>
+        The latest version is <a href="/changelog/">{version}</a>, from {released}. Next is a pantry that takes seconds to keep current. The <a href={`${REPO}/blob/main/ROADMAP.md`}>roadmap</a> shows what follows.
+      </p>
+      <p>
+        To help, run it and <a href={`${REPO}/issues`}>say what broke</a>, or take a <a href={`${REPO}/labels/help%20wanted`}>help wanted issue</a>. Some need no code.
+      </p>
+    </div>
+  </section>
+</Base>

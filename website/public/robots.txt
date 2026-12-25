@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://openchef.autrey.dev/sitemap-index.xml
