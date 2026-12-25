@@ -1,12 +1,12 @@
 # User guide
 
-How to use openChef once someone in your household runs the server. To set one up, see [Self-hosting](../README.md#self-hosting) in the README.
+How to use openChef once someone in your household runs the server. To set one up, see [Self-hosting](self-hosting.md).
 
 ## Get started
 
 You need Tailscale on your device, logged in with an account the server knows. Whoever runs the server adds your Tailscale login as a user. There are no passwords.
 
-- **Phone:** install the `.apk` from the latest release under **Releases**. At login, enter the server's full address, such as `https://openchef.<your tailnet>.ts.net`.
+- **Phone:** install the `.apk` from the [latest release](https://github.com/bautrey37/openChef/releases/latest). At login, enter the server's full address, such as `https://openchef.<your tailnet>.ts.net`.
 - **Browser:** open the server's address. Leave the address field empty and log in.
 
 If login says the server doesn't know you, your Tailscale login hasn't been added yet.

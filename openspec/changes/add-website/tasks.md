@@ -2,7 +2,7 @@
 
 ## 1. Docs
 
-- [ ] 1.1 Move self-hosting and login from the README to `docs/self-hosting.md`, and update the links in CONTRIBUTING, SECURITY and the user guide; verify no link points at a removed section
+- [x] 1.1 Move self-hosting and login from the README to `docs/self-hosting.md`, and update the links in CONTRIBUTING, SECURITY and the user guide; verify no link points at a removed section
 - [x] 1.2 Write `docs/privacy.md` and correct the README's "only outside call"; verify each claim against the code that makes the request
 
 ## 2. Site
