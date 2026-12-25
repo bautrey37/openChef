@@ -37,6 +37,7 @@ const openRecipe = () =>
 beforeEach(() => {
   stored.clear()
   localStorage.clear()
+  sessionStorage.clear()
 })
 
 async function openPantry(user = userEvent.setup()) {
@@ -45,52 +46,211 @@ async function openPantry(user = userEvent.setup()) {
 }
 
 describe('logging in', () => {
-  async function logIn(server = '') {
-    const user = userEvent.setup()
-    if (server) await user.type(await screen.findByLabelText('Server address'), server)
-    await user.click(await screen.findByRole('button', { name: 'Log in' }))
+  const cookTab = () => screen.findByRole('button', { name: 'What can I cook tonight?' })
+  const alert = () => screen.findByRole('alert')
+
+  function emailServer(overrides: Parameters<typeof fakeServer>[0] = {}) {
+    const sent: { codes: unknown[]; logins: unknown[] } = { codes: [], logins: [] }
+    const fetch = fakeServer({
+      'GET /api/session/method': () => json({ method: 'email' }),
+      'POST /api/session/code': (init) => {
+        sent.codes.push(JSON.parse(init.body as string))
+        return json({}, 202)
+      },
+      'POST /api/session/email': (init) => {
+        const body = JSON.parse(init.body as string)
+        sent.logins.push(body)
+        return body.code === '123456'
+          ? json({ token: 't1', expires_at: 'x', email: 'ana@example.com' }, 201)
+          : json({ errors: { detail: 'Unauthorized' } }, 401)
+      },
+      ...overrides,
+    })
+    return { fetch, sent }
   }
 
-  it('opens the Cook tab and stores the token', async () => {
-    fakeServer({ 'POST /api/session/tailscale': () => token('t1', 201) })
-    render(<App requireServer={false} />)
+  async function askForCode(user: ReturnType<typeof userEvent.setup>, email = 'ana@example.com') {
+    await user.type(await screen.findByLabelText('Email'), email)
+    await user.click(screen.getByRole('button', { name: 'Email me a code' }))
+  }
 
-    await logIn()
+  describe('in a browser', () => {
+    it('asks for the email first, then logs in at the sixth digit', async () => {
+      const { sent } = emailServer()
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
 
-    expect(await screen.findByRole('button', { name: 'What can I cook tonight?' })).toBeInTheDocument()
-    expect(stored.get('token')).toBe('t1')
-  })
+      expect(await screen.findByLabelText('Email')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Server address')).toBeNull()
+      await askForCode(user, ' ana@example.com ')
+      const code = await screen.findByLabelText('6-digit code')
+      expect(code).toHaveFocus()
+      expect(code).toHaveAttribute('autocomplete', 'one-time-code')
+      await user.type(code, '123456')
 
-  it('shows an error for an unknown Tailscale login', async () => {
-    fakeServer({ 'POST /api/session/tailscale': () => json({ errors: { detail: 'Unauthorized' } }, 401) })
-    render(<App requireServer={false} />)
-
-    await logIn()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent("doesn't know your Tailscale login")
-  })
-
-  it('needs a full server address in the phone app', async () => {
-    const fetch = fakeServer({})
-    render(<App requireServer />)
-
-    await logIn('kitchen.local')
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('starting with https://')
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it('remembers the server address', async () => {
-    const fetch = fakeServer({
-      'POST /api/session/tailscale': () => token('t1', 201),
+      expect(await cookTab()).toBeInTheDocument()
+      expect(stored.get('token')).toBe('t1')
+      expect(sent.codes).toEqual([{ email: 'ana@example.com' }])
+      expect(sent.logins).toEqual([{ email: 'ana@example.com', code: '123456' }])
+      expect(sessionStorage).toHaveLength(0)
     })
-    render(<App requireServer />)
 
-    await logIn('https://kitchen.example.ts.net')
+    it('takes a code pasted with a space', async () => {
+      const { sent } = emailServer()
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
+      await askForCode(user)
 
-    await screen.findByRole('button', { name: 'What can I cook tonight?' })
-    expect(stored.get('server')).toBe('https://kitchen.example.ts.net')
-    expect(fetch.mock.calls[0][0]).toBe('https://kitchen.example.ts.net/api/session/tailscale')
+      await user.click(await screen.findByLabelText('6-digit code'))
+      await user.paste('123 456')
+
+      expect(await cookTab()).toBeInTheDocument()
+      expect(sent.logins).toHaveLength(1)
+    })
+
+    it('asks for an email address before sending anything', async () => {
+      const { sent } = emailServer()
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
+
+      await askForCode(user, 'ana')
+
+      expect(await alert()).toHaveTextContent('Enter your email address.')
+      expect(sent.codes).toEqual([])
+    })
+
+    it('says when a code is wrong and sends a new one', async () => {
+      const { sent } = emailServer()
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
+      await askForCode(user)
+
+      await user.type(await screen.findByLabelText('6-digit code'), '000000')
+      expect(await alert()).toHaveTextContent("That code didn't work.")
+      expect(sent.logins).toHaveLength(1)
+
+      await user.click(screen.getByRole('button', { name: 'Send a new code' }))
+      expect(await screen.findByRole('status')).toHaveTextContent('Only the newest code works.')
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(sent.codes).toHaveLength(2)
+
+      await user.type(screen.getByLabelText('6-digit code'), '123456')
+      expect(await cookTab()).toBeInTheDocument()
+    })
+
+    it('says when there were too many tries', async () => {
+      emailServer({
+        'POST /api/session/code': () => json({ errors: { detail: 'Too Many Requests' } }, 429),
+      })
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
+
+      await askForCode(user)
+
+      expect(await alert()).toHaveTextContent('Too many tries.')
+    })
+
+    it('stays at the code step after a reload, until another email is used', async () => {
+      const { fetch } = emailServer()
+      const user = userEvent.setup()
+      const { unmount } = render(<App requireServer={false} />)
+      await askForCode(user)
+      await screen.findByLabelText('6-digit code')
+      unmount()
+      fetch.mockClear()
+
+      render(<App requireServer={false} />)
+      expect(await screen.findByLabelText('6-digit code')).toBeInTheDocument()
+      expect(screen.getByText('ana@example.com')).toBeInTheDocument()
+      expect(fetch.mock.calls.map(([url]) => url)).not.toContain('/api/session/code')
+
+      await user.click(screen.getByRole('button', { name: 'Use a different email' }))
+      expect(screen.getByLabelText('Email')).toHaveValue('')
+      expect(sessionStorage).toHaveLength(0)
+    })
+
+    it.each([
+      ['a Tailscale server', { 'GET /api/session/method': () => json({ method: 'tailscale' }) }],
+      ['an older server', {}],
+    ])('logs in with Tailscale on %s', async (_name, routes) => {
+      fakeServer({ ...routes, 'POST /api/session/tailscale': () => token('t1', 201) })
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
+
+      await user.click(await screen.findByRole('button', { name: 'Log in' }))
+
+      expect(await cookTab()).toBeInTheDocument()
+      expect(stored.get('token')).toBe('t1')
+    })
+
+    it('shows an error for an unknown Tailscale login', async () => {
+      fakeServer({ 'POST /api/session/tailscale': () => json({ errors: { detail: 'Unauthorized' } }, 401) })
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
+
+      await user.click(await screen.findByRole('button', { name: 'Log in' }))
+
+      expect(await alert()).toHaveTextContent("doesn't know your Tailscale login")
+    })
+
+    it('offers a retry when the server cannot be reached', async () => {
+      let offline = true
+      emailServer({
+        'GET /api/session/method': () =>
+          offline ? Promise.reject(new TypeError('Failed to fetch')) : json({ method: 'email' }),
+      })
+      const user = userEvent.setup()
+      render(<App requireServer={false} />)
+
+      expect(await alert()).toHaveTextContent("Can't reach this server.")
+      offline = false
+      await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+      expect(await screen.findByLabelText('Email')).toBeInTheDocument()
+    })
+  })
+
+  describe('in the phone app', () => {
+    async function connect(address: string) {
+      const user = userEvent.setup()
+      await user.type(await screen.findByLabelText('Server address'), address)
+      await user.click(screen.getByRole('button', { name: 'Connect' }))
+      return user
+    }
+
+    it('needs a full server address', async () => {
+      const fetch = fakeServer({})
+      render(<App requireServer />)
+
+      await connect('kitchen.local')
+
+      expect(await alert()).toHaveTextContent('starting with https://')
+      expect(fetch).not.toHaveBeenCalled()
+    })
+
+    it('logs in to a Tailscale server and remembers its address', async () => {
+      const fetch = fakeServer({ 'POST /api/session/tailscale': () => token('t1', 201) })
+      render(<App requireServer />)
+
+      await connect('https://kitchen.example.ts.net')
+
+      await cookTab()
+      expect(stored.get('server')).toBe('https://kitchen.example.ts.net')
+      expect(fetch.mock.calls[1][0]).toBe('https://kitchen.example.ts.net/api/session/tailscale')
+    })
+
+    it('asks for a code on a server with email sign-in', async () => {
+      const { fetch } = emailServer()
+      render(<App requireServer />)
+
+      const user = await connect('https://openchef.example.com')
+      await askForCode(user)
+      await user.type(await screen.findByLabelText('6-digit code'), '123456')
+
+      await cookTab()
+      expect(stored.get('server')).toBe('https://openchef.example.com')
+      expect(fetch).toHaveBeenCalledWith('https://openchef.example.com/api/session/email', expect.anything())
+    })
   })
 })
 

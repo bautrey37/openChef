@@ -18,8 +18,9 @@ type State =
 
 const DEFAULT_SERVER: string = import.meta.env.VITE_API_URL ?? ''
 
-async function restoreSession(): Promise<State> {
-  const server = (await storage.loadServer()) ?? DEFAULT_SERVER
+async function restoreSession(requireServer: boolean): Promise<State> {
+  // A browser always uses the server that served the page.
+  const server = (requireServer && (await storage.loadServer())) || DEFAULT_SERVER
   const token = await storage.loadToken()
   if (!token) return { status: 'signedOut', server }
 
@@ -49,8 +50,8 @@ export default function App({ requireServer = Capacitor.isNativePlatform() }) {
     // StrictMode runs effects twice, and a second refresh would send an already-rotated token.
     if (restoreStarted.current) return
     restoreStarted.current = true
-    restoreSession().then(setState)
-  }, [])
+    restoreSession(requireServer).then(setState)
+  }, [requireServer])
 
   useEffect(() => {
     void checkForUpdate()
