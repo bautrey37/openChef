@@ -47,7 +47,13 @@ export type TurnRequest = {
   history: { role: 'user' | 'assistant'; text: string }[]
   recipe: Recipe | null
 }
-export type AiProblem = 'not_configured' | 'unavailable' | 'refused' | 'incomplete' | 'invalid_output'
+export type AiProblem =
+  | 'not_configured'
+  | 'unavailable'
+  | 'refused'
+  | 'incomplete'
+  | 'invalid_output'
+  | 'daily_limit'
 
 export class ApiError extends Error {
   readonly status: number

@@ -247,6 +247,14 @@ describe('the pantry', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('Claude declined that.')
     })
 
+    it('keeps the note when the daily limit is reached', async () => {
+      serve(() => json({ errors: { detail: 'Too Many Requests', ai: 'daily_limit' } }, 429))
+      await propose('bought eggs')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent("today's limit is reached")
+      expect(screen.getByLabelText('What changed')).toHaveValue('bought eggs')
+    })
+
     it('offers to apply a heading change on its own', async () => {
       const renamed = 'Staples\nrice\n\nUse up (by Sunday)\nspinach, lemon'
       const sent = serve(() => json({ text: renamed, reply: 'Moved the date to Sunday.' }))

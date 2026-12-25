@@ -19,6 +19,7 @@ import {
   turnRequest,
   undoChange,
 } from '../cook/session'
+import { dailyLimitMessage } from '../dailyLimit'
 
 type Props = {
   connection: Connection
@@ -34,6 +35,8 @@ const HINT_KEY = 'openchef.swipeHint'
 const hintSeen = () => localStorage.getItem(HINT_KEY) !== null
 const markHintSeen = () => localStorage.setItem(HINT_KEY, 'seen')
 
+const isWide = () => window.matchMedia('(min-width: 900px)').matches
+
 function turnErrorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return "Not sent. Can't reach the server."
   switch (error.aiProblem) {
@@ -41,6 +44,8 @@ function turnErrorMessage(error: unknown) {
       return "Recipes aren't set up yet: the server needs an Anthropic API key."
     case 'refused':
       return 'Claude declined that request. Try asking another way.'
+    case 'daily_limit':
+      return dailyLimitMessage()
     case 'unavailable':
       return "Couldn't reach Claude. Try again in a moment."
     case 'incomplete':
@@ -91,7 +96,7 @@ export function CookScreen({ connection, units: householdUnits, onUnauthorized }
         const touch = event.touches[0]
         const onChips = event.target instanceof Element && event.target.closest('.chips')
         drag =
-          event.touches.length === 1 && !onChips && !window.matchMedia('(min-width: 900px)').matches
+          event.touches.length === 1 && !onChips && !isWide()
             ? { x: touch.clientX, y: touch.clientY, dx: 0, velocity: 0, at: event.timeStamp }
             : null
       }
@@ -214,12 +219,14 @@ export function CookScreen({ connection, units: householdUnits, onUnauthorized }
       }
     } catch (error) {
       if (isUnauthorized(error)) return onUnauthorized()
+      const failed = turnErrorMessage(error)
       update((s) => ({
         ...s,
-        messages: s.messages.map((m) =>
-          m.id === id && m.role === 'user' ? { ...m, failed: turnErrorMessage(error) } : m,
-        ),
+        messages: s.messages.map((m) => (m.id === id && m.role === 'user' ? { ...m, failed } : m)),
       }))
+      if (latest.current.recipe && viewRef.current === 'recipe' && !isWide()) {
+        setToast({ text: failed, action: null })
+      }
     } finally {
       setPending(false)
     }
@@ -274,7 +281,7 @@ export function CookScreen({ connection, units: householdUnits, onUnauthorized }
   const workspace = now !== null && !cooking
   useEffect(() => {
     if (!workspace || view !== 'recipe' || hintSeen()) return
-    if (window.matchMedia('(min-width: 900px)').matches) return
+    if (isWide()) return
     const timeout = setTimeout(() => {
       markHintSeen()
       setHint(true)

@@ -19,7 +19,7 @@
 
 - [x] 3.1 Add `ai_usage`, deleted with its household, and take one request per call in both Cook and pantry proposals, passing the scope to `Proposal.propose`; verify tests for the last request, one over, two at once, a failed call and no limit set
 - [x] 3.2 Lower the Claude timeout to 110 seconds; verify a stubbed slow answer returns the `unavailable` error
-- [ ] 3.3 Show the daily limit message in Cook and Pantry; verify tests that the typed message, conversation and recipe stay
+- [x] 3.3 Show the daily limit message in Cook and Pantry; verify tests that the typed message, conversation and recipe stay
 
 ## 4. Login screen
 

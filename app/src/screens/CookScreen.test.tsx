@@ -219,6 +219,39 @@ describe('the Cook tab', () => {
     expect(requests[1]).toEqual({ message: 'Dinner', history: [], recipe: null })
   })
 
+  it('keeps the recipe, the conversation and the message when the daily limit is reached', async () => {
+    cookServer(
+      turn({ reply: 'Here is the casserole.', recipe: casserole() }),
+      json({ errors: { detail: 'Too Many Requests', ai: 'daily_limit' } }, 429),
+    )
+    const user = await openCasserole()
+
+    await say(user, 'No pecans')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("today's limit is reached")
+    expect(screen.getByText('No pecans')).toBeInTheDocument()
+    expect(screen.getAllByText('Here is the casserole.').length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole('heading', { name: 'Sweet potato casserole with pecan topping' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Start cooking' }))
+    expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()
+  })
+
+  it('says why a message failed while the recipe covers the chat', async () => {
+    onPhone()
+    cookServer(
+      turn({ recipe: casserole() }),
+      json({ errors: { detail: 'Too Many Requests', ai: 'daily_limit' } }, 429),
+    )
+    const user = await openCasserole()
+
+    await say(user, 'No pecans')
+
+    expect(await screen.findByText(/today's limit is reached/, { selector: '.toast p' })).toBeInTheDocument()
+  })
+
   it('walks through the steps with the amounts each one needs', async () => {
     cookServer(turn({ recipe: casserole() }))
     const user = await openCasserole()
