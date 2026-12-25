@@ -12,7 +12,7 @@ Only the newest code on `main` gets fixes: the `latest` server image and the nex
 
 ## What counts
 
-The server logs in whoever the `Tailscale-User-Login` header names, so it must be reachable only through `tailscale serve`, as [Self-hosting](README.md#self-hosting) sets it up. These are vulnerabilities:
+The server logs in whoever the `Tailscale-User-Login` header names, so it must be reachable only through `tailscale serve`, as [Self-hosting](docs/self-hosting.md) sets it up. These are vulnerabilities:
 
 - Reaching the server, or forging that header, in the documented setup.
 - Using the API without a valid token, or reading another household's data.

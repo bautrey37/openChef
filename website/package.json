@@ -1,0 +1,24 @@
+{
+  "name": "openchef-website",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}
