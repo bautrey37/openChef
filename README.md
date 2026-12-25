@@ -18,7 +18,7 @@ and cook with the recipe pinned on your phone.
 
 Self-hosted recipe apps and pantry apps each cover part of cooking at home. openChef links them: it keeps a short pantry and asks an AI for recipes that use what you have, starting with what needs using up.
 
-It runs on your own server and your phone reaches it over Tailscale, so nothing is open to the internet. The only outside call is the recipe request to the AI.
+It runs on your own server and your phone reaches it over Tailscale, so nothing is open to the internet. The server's only outside calls are its requests to the AI. [Privacy](docs/privacy.md) lists what every part of openChef sends, and to whom.
 
 ## Features in v0.1
 
