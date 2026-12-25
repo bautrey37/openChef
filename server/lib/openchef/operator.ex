@@ -39,6 +39,15 @@ defmodule OpenChef.Operator do
     end)
   end
 
+  def run("users", []) do
+    case Accounts.list_users() do
+      [] -> {:ok, "No users yet. Add one with: bin/invite <email>"}
+      users -> {:ok, users_table(users)}
+    end
+  end
+
+  def run("users", _args), do: {:error, "Usage: bin/users"}
+
   def run(name, _args), do: {:error, "Usage: bin/#{name} <email>"}
 
   defp with_user(email, fun) do
@@ -47,6 +56,22 @@ defmodule OpenChef.Operator do
       user -> fun.(user)
     end
   end
+
+  defp users_table(users) do
+    width = users |> Enum.map(&String.length(&1.email)) |> Enum.max()
+
+    Enum.map_join(users, "\n", fn user ->
+      "#{String.pad_trailing(user.email, width)}  added #{date(user.inserted_at)}  #{signed_in(user)}"
+    end)
+  end
+
+  defp signed_in(%User{first_signed_in_at: nil}), do: "not signed in yet"
+
+  defp signed_in(user) do
+    "first signed in #{date(user.first_signed_in_at)}  last signed in #{date(user.last_signed_in_at)}"
+  end
+
+  defp date(datetime), do: datetime |> DateTime.to_date() |> Date.to_iso8601()
 
   # openChef sends no invitation, so this is what the operator passes on.
   defp invitation do

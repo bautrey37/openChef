@@ -102,6 +102,74 @@ defmodule OpenChef.OperatorTest do
     end
   end
 
+  describe "users" do
+    defp line(user) do
+      {:ok, table} = Operator.run("users", [])
+      table |> String.split("\n") |> Enum.find(&(&1 =~ user.email))
+    end
+
+    defp set_dates(user, dates),
+      do: Repo.update_all(from(u in User, where: u.id == ^user.id), set: dates)
+
+    test "says when nobody has been added" do
+      assert {:ok, "No users yet" <> _} = Operator.run("users", [])
+    end
+
+    test "lists everyone, newest first" do
+      older = user_fixture()
+      set_dates(older, inserted_at: ~U[2026-01-02 10:00:00Z])
+      newer = user_fixture()
+
+      {:ok, table} = Operator.run("users", [])
+      assert [first, second] = String.split(table, "\n")
+      assert first =~ newer.email
+      assert second =~ older.email
+      assert second =~ "added 2026-01-02"
+    end
+
+    test "someone who never signed in, even with an unused code, is not signed in yet" do
+      user = user_fixture()
+      assert line(user) =~ "not signed in yet"
+
+      Accounts.create_login_code(user)
+      Accounts.log_in_with_code(user.email, "wrong")
+      assert line(user) =~ "not signed in yet"
+    end
+
+    test "keeps the first and latest sign-in after a logout" do
+      user = user_fixture()
+      {:ok, _} = Accounts.log_in_with_code(user.email, Accounts.create_login_code(user))
+
+      set_dates(user,
+        first_signed_in_at: ~U[2026-01-02 10:00:00Z],
+        last_signed_in_at: ~U[2026-01-02 10:00:00Z]
+      )
+
+      {:ok, {_, token, _}} =
+        Accounts.log_in_with_code(user.email, Accounts.create_login_code(user))
+
+      Accounts.delete_api_token(token)
+
+      today = Date.to_iso8601(Date.utc_today())
+      assert line(user) =~ "first signed in 2026-01-02  last signed in #{today}"
+    end
+
+    test "renewing a session changes neither date" do
+      user = user_fixture()
+      {token, _} = Accounts.create_api_token(user)
+
+      dates = [
+        first_signed_in_at: ~U[2026-01-02 10:00:00Z],
+        last_signed_in_at: ~U[2026-02-03 10:00:00Z]
+      ]
+
+      set_dates(user, dates)
+
+      {:ok, _} = Accounts.refresh_api_token(token)
+      assert line(user) =~ "first signed in 2026-01-02  last signed in 2026-02-03"
+    end
+  end
+
   for name <- ["sign-out", "remove"] do
     test "#{name} on an unknown address says so and changes nothing" do
       user = user_fixture()

@@ -13,7 +13,7 @@
 - [x] 2.4 Add the request counter and `CLIENT_IP_HEADER`; verify tests for the sixth code, the 61st request and a second client
 - [x] 2.5 Add the method, code and email routes and filter `code` and `email` from logs; verify controller tests for every server scenario in specs/sign-in, including the forged Tailscale header
 - [x] 2.6 Add `bin/invite`, `bin/sign-out` and `bin/remove`; verify tests for all three, including removing a user who has a pending code, and by running them in a built image
-- [ ] 2.7 Add `first_signed_in_at` and `last_signed_in_at` to `users`, set at each sign-in, and `bin/users` to list them; verify tests for a user who never signed in, one with an unused code, two sign-ins followed by a logout, and a renewal that changes neither date, and by running it in a built image
+- [x] 2.7 Add `first_signed_in_at` and `last_signed_in_at` to `users`, set at each sign-in, and `bin/users` to list them; verify tests for a user who never signed in, one with an unused code, two sign-ins followed by a logout, and a renewal that changes neither date, and by running it in a built image
 
 ## 3. AI allowance
 

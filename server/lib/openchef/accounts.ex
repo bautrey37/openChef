@@ -18,6 +18,8 @@ defmodule OpenChef.Accounts do
     key
   end
 
+  def list_users, do: Repo.all(from u in User, order_by: [desc: u.inserted_at, desc: u.id])
+
   def register_user(attrs) do
     Repo.transact(fn ->
       household = Repo.insert!(%Household{})
@@ -111,7 +113,23 @@ defmodule OpenChef.Accounts do
 
   def create_api_token(%User{} = user) do
     {token, user_token} = UserToken.build_api_token(user)
-    user_token = Repo.insert!(user_token)
+
+    {:ok, user_token} =
+      Repo.transact(fn ->
+        now = DateTime.utc_now(:second)
+
+        from(u in User, where: u.id == ^user.id)
+        |> update([u],
+          set: [
+            first_signed_in_at: coalesce(u.first_signed_in_at, ^now),
+            last_signed_in_at: ^now
+          ]
+        )
+        |> Repo.update_all([])
+
+        {:ok, Repo.insert!(user_token)}
+      end)
+
     {token, user_token.expires_at}
   end
 
