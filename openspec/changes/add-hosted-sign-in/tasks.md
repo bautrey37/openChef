@@ -35,7 +35,7 @@
 - [x] 5.1 Add `compose.hosted.yaml` with cloudflared, Postgres, the published image and both sign-in settings fixed under `environment`; verify with `docker compose -f compose.hosted.yaml config` that no host port is published and that an `.env` with `TRUST_TAILSCALE_IDENTITY=true` doesn't turn it on
 - [ ] 5.2 Write `docs/hosting.md`: server, tunnel, Resend DNS records, `.env`, backups, updates, inviting with a message to copy, listing users, signing out and removing; verify by following it on the rented server
 - [x] 5.3 Update README, SECURITY and ROADMAP so "nothing is open to the internet" describes self-hosting only; verify no other claim contradicts a hosted server
-- [ ] 5.4 Add a hosted section to the user guide: what is stored, including sign-in dates, that Anthropic, Resend and Cloudflare receive data, and how to have it deleted; verify it names every service in `compose.hosted.yaml` and `runtime.exs`
+- [x] 5.4 Add a hosted section to the user guide: what is stored, including sign-in dates, that Anthropic, Resend and Cloudflare receive data, and how to have it deleted; verify it names every service in `compose.hosted.yaml` and `runtime.exs`
 
 ## 6. Before inviting anyone
 
