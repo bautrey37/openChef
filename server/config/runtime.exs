@@ -27,6 +27,17 @@ if config_env() != :test do
   config :openchef, OpenChef.AI,
     api_key: System.get_env("ANTHROPIC_API_KEY"),
     model: System.get_env("OPENCHEF_AI_MODEL", "claude-opus-5-5")
+
+  case System.get_env("AI_DAILY_LIMIT") do
+    value when value in [nil, ""] ->
+      :ok
+
+    value ->
+      case Integer.parse(value) do
+        {limit, ""} when limit > 0 -> config :openchef, ai_daily_limit: limit
+        _ -> raise "AI_DAILY_LIMIT must be a whole number above 0, or left out for no limit"
+      end
+  end
 end
 
 email_login = System.get_env("EMAIL_LOGIN") in ~w(true 1)

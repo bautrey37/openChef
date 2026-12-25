@@ -11,7 +11,8 @@ defmodule OpenChef.RuntimeConfigTest do
     "TRUST_TAILSCALE_IDENTITY",
     "PHX_IP",
     "POSTGRES_PASSWORD",
-    "CLIENT_IP_HEADER" | Map.keys(@hosted)
+    "CLIENT_IP_HEADER",
+    "AI_DAILY_LIMIT" | Map.keys(@hosted)
   ]
 
   setup do
@@ -66,6 +67,17 @@ defmodule OpenChef.RuntimeConfigTest do
              "cf-connecting-ip"
 
     refute read(Map.put(@hosted, "CLIENT_IP_HEADER", ""))[:client_ip_header]
+  end
+
+  test "the daily AI limit is a whole number, or off" do
+    assert read(Map.put(@hosted, "AI_DAILY_LIMIT", "30"))[:ai_daily_limit] == 30
+    refute read(Map.put(@hosted, "AI_DAILY_LIMIT", ""))[:ai_daily_limit]
+    refute read(@hosted)[:ai_daily_limit]
+
+    for value <- ["0", "-1", "30 a day", "lots"] do
+      vars = Map.put(@hosted, "AI_DAILY_LIMIT", value)
+      assert_raise RuntimeError, ~r/AI_DAILY_LIMIT/, fn -> read(vars) end
+    end
   end
 
   test "turning on email sign-in in dev turns Tailscale off" do

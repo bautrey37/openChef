@@ -31,8 +31,20 @@ defmodule OpenChefWeb.FallbackController do
   end
 
   def call(conn, {:error, reason})
-      when reason in [:not_configured, :unavailable, :refused, :incomplete, :invalid_output] do
-    status = if reason == :not_configured, do: :service_unavailable, else: :bad_gateway
+      when reason in [
+             :daily_limit,
+             :not_configured,
+             :unavailable,
+             :refused,
+             :incomplete,
+             :invalid_output
+           ] do
+    status =
+      case reason do
+        :daily_limit -> :too_many_requests
+        :not_configured -> :service_unavailable
+        _ -> :bad_gateway
+      end
 
     conn
     |> put_status(status)

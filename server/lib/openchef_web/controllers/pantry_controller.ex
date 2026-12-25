@@ -17,7 +17,7 @@ defmodule OpenChefWeb.PantryController do
   end
 
   def propose(conn, params) do
-    with {:ok, proposal} <- Proposal.propose(params) do
+    with {:ok, proposal} <- Proposal.propose(conn.assigns.current_scope, params) do
       json(conn, proposal)
     end
   end

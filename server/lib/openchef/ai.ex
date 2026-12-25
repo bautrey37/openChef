@@ -5,13 +5,21 @@ defmodule OpenChef.AI do
 
   require Logger
 
+  alias OpenChef.Accounts.Scope
+  alias OpenChef.AI.Allowance
+
   @api_version "2026-10-21"
   @max_tokens 16_000
 
-  @type error :: :not_configured | :unavailable | :refused | :incomplete | :invalid_output
+  @type error ::
+          :daily_limit | :not_configured | :unavailable | :refused | :incomplete | :invalid_output
 
-  @spec generate_object(String.t(), String.t(), map()) :: {:ok, map()} | {:error, error()}
-  def generate_object(system, prompt, schema) do
+  @spec generate_object(%Scope{}, String.t(), String.t(), map()) ::
+          {:ok, map()} | {:error, error()}
+  def generate_object(%Scope{} = scope, system, prompt, schema),
+    do: Allowance.spend(scope, fn -> request_object(system, prompt, schema) end)
+
+  defp request_object(system, prompt, schema) do
     config = Application.fetch_env!(:openchef, __MODULE__)
 
     with {:ok, api_key} <- api_key(config) do

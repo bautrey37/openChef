@@ -75,13 +75,19 @@ defmodule OpenChef.OperatorTest do
       {token, _} = Accounts.create_api_token(user)
       Accounts.create_login_code(user)
 
+      Repo.insert!(%OpenChef.AI.Allowance{
+        household_id: user.household_id,
+        day: Date.utc_today(),
+        requests: 4
+      })
+
       assert {:ok, message} = Operator.run("remove", [user.email])
       assert message =~ "household's data"
 
       refute Accounts.get_user_by_api_token(token)
       refute Repo.get(Household, user.household_id)
       for schema <- [Pantries.Pantry, Settings.HouseholdSettings], do: assert(count(schema) == 0)
-      for schema <- [LoginCode, UserToken], do: assert(count(schema) == 0)
+      for schema <- [LoginCode, UserToken, OpenChef.AI.Allowance], do: assert(count(schema) == 0)
       assert Accounts.get_user_by_email(kept.email)
     end
 
