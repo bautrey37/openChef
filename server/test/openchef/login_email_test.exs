@@ -4,6 +4,12 @@ defmodule OpenChef.LoginEmailTest do
   import OpenChef.AccountsFixtures
 
   alias OpenChef.Accounts
+  alias OpenChef.Accounts.LoginEmail
+
+  test "the sender's name and address are told apart" do
+    assert LoginEmail.sender("openChef <login@example.com>") == {"openChef", "login@example.com"}
+    assert LoginEmail.sender("login@example.com") == {"", "login@example.com"}
+  end
 
   test "a known address gets one email with a working code and no link" do
     user = user_fixture()
