@@ -141,44 +141,49 @@ const steps = [
   <section class="wrap section split" id="faq">
     <div>
       <h2>Frequently asked questions</h2>
+      <p>openChef is still in development, so these answers will change. The <a href={ROADMAP}>roadmap</a> shows what’s planned.</p>
       <p>Something else? <a href={`${REPO}/issues`}>Ask on GitHub</a>.</p>
     </div>
     <div class="faq">
       <details>
         <summary>How is it different from Mealie or Grocy?</summary>
-        <p>Mealie keeps the recipes you collect, and Grocy tracks your stock. openChef writes a new recipe from a short list of what you have, with no amounts or expiry dates to keep up.</p>
+        <p>Mealie keeps your recipes and Grocy tracks your stock. openChef writes new recipes from what you have.</p>
       </details>
       <details>
         <summary>What does it cost?</summary>
-        <p>openChef is free. You pay Anthropic for each request to Claude, and for a server if you rent one. Tailscale is free for personal use.</p>
+        <p>openChef is free. You pay Anthropic for each request, and for a server if you rent one.</p>
+      </details>
+      <details>
+        <summary>Why is it open source?</summary>
+        <p>So you can check what it does with your data, change it, and keep your own copy running.</p>
       </details>
       <details>
         <summary>Can I use it without running a server?</summary>
-        <p>Not yet. A hosted version is on the <a href={ROADMAP}>roadmap</a>, with a paid plan because every recipe is a paid AI request. Self-hosting with your own AI key stays free.</p>
+        <p>Not yet. A hosted version is planned.</p>
       </details>
       <details>
         <summary>Do I have to use Tailscale?</summary>
-        <p>Yes, for now. Tailscale tells the server who is calling, which is why there are no passwords. Don’t open the server to the internet another way: <a href="/docs/self-hosting/#keep-it-private">anyone who reaches it directly could log in as any user</a>.</p>
+        <p>Yes, for now. It tells the server who you are, so <a href="/docs/self-hosting/#keep-it-private">don’t open the server to the internet</a> another way.</p>
       </details>
       <details>
         <summary>Can I use another AI or a local model?</summary>
-        <p>Only Claude for now, and you can <a href="/docs/self-hosting/#settings">choose which Claude model</a> your server uses. Other providers and local models are on the roadmap. You can help by <a href={`${REPO}/issues/34`}>trying recipes on a local model</a>.</p>
+        <p>Not yet. Recipes come from Claude.</p>
       </details>
       <details>
         <summary>Does it work on an iPhone?</summary>
-        <p>Yes, in the browser. Install Tailscale on the iPhone, then open your server’s address. There is no iPhone app yet.</p>
+        <p>Yes, in the browser, with Tailscale installed. There is no iPhone app yet.</p>
       </details>
       <details>
         <summary>Can my household share a pantry?</summary>
-        <p>Not yet. Each person you add gets their own pantry and settings. Several people in one household is on the roadmap.</p>
+        <p>Not yet. Each person has their own.</p>
       </details>
       <details>
         <summary>Can I rely on it for allergies?</summary>
-        <p>No. You can write an allergy in the pantry text, and every recipe request includes it, but nothing checks the recipe that comes back. Read every ingredient yourself. Blocking allergens on the server is on the roadmap.</p>
+        <p>No. Nothing checks the recipes for allergens, so read every ingredient yourself.</p>
       </details>
       <details>
         <summary>Can I save recipes?</summary>
-        <p>Not yet. The recipe you’re working on stays on your device until you start over or log out. Saving and rating the recipes you cook is on the roadmap.</p>
+        <p>Not yet. Your current recipe stays on your device until you start over or log out.</p>
       </details>
     </div>
   </section>
