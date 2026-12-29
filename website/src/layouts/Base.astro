@@ -4,7 +4,7 @@ import '@fontsource/figtree/400.css'
 import '@fontsource/figtree/600.css'
 import '../styles.css'
 import favicon from '../../../app/public/favicon.svg'
-import { REPO } from '../lib/pages'
+import { REPO, ROADMAP } from '../lib/pages'
 
 interface Props {
   title: string
@@ -65,8 +65,9 @@ const here = (href: string) => (Astro.url.pathname === href ? 'page' : undefined
       <div class="wrap">
         <nav aria-label="Footer">
           {nav.map(({ href, label }) => <a href={href}>{label}</a>)}
+          <a href="/#faq">FAQ</a>
           <a href="/privacy/">Privacy</a>
-          <a href={`${REPO}/blob/main/ROADMAP.md`}>Roadmap</a>
+          <a href={ROADMAP}>Roadmap</a>
           <a href={`${REPO}/issues`}>Issues</a>
           <a href={REPO}>GitHub</a>
         </nav>

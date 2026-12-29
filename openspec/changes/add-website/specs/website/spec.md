@@ -21,6 +21,17 @@ The home page SHALL say what openChef does, show the app, list what running it t
 - **WHEN** someone follows the link to the Android app
 - **THEN** they reach the latest release on GitHub
 
+### Requirement: Common questions
+The home page SHALL answer the questions people ask before setting openChef up, and each answer SHALL say plainly what doesn't work yet.
+
+#### Scenario: Allergies
+- **WHEN** someone opens the question about allergies
+- **THEN** the answer says that nothing checks recipes for allergens and that they have to read the ingredients themselves
+
+#### Scenario: Linking to the questions
+- **WHEN** someone opens `openchef.autrey.dev/#faq`
+- **THEN** the page opens at the questions
+
 ### Requirement: Docs come from the repository
 The site SHALL publish `docs/self-hosting.md`, `docs/user-guide.md`, `docs/privacy.md` and `CHANGELOG.md` as written there. Links between them SHALL lead to the site's pages, and links to other files in the repository SHALL lead to GitHub.
 

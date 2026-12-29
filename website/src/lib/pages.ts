@@ -1,5 +1,6 @@
 export const REPO = 'https://github.com/bautrey37/openChef'
 export const LATEST_RELEASE = `${REPO}/releases/latest`
+export const ROADMAP = `${REPO}/blob/main/ROADMAP.md`
 
 export const pages = [
   {

@@ -11,6 +11,7 @@
 - [x] 2.2 Build the home page, page header, footer and 404 page; verify at phone and desktop width, in light and dark mode, and without JavaScript
 - [x] 2.3 Add descriptions, the preview image, `robots.txt` and the sitemap; verify every internal link and anchor resolves in the built site and no page requests another host
 - [x] 2.4 Add the CI job, Dependabot entry and AGENTS.md notes; verify the job's commands pass locally
+- [x] 2.5 Add the questions and answers to the home page; verify each answer against the code, docs and roadmap, and that they open by keyboard and without JavaScript
 
 ## 3. Go live
 
