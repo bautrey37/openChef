@@ -1,0 +1,7 @@
+{
+  "name": "openchef-website",
+  "compatibility_date": "2026-12-25",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "openchef.autrey.dev", "custom_domain": true }],
+  "preview_urls": true
+}

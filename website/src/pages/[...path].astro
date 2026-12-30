@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro'
+import { loadDoc } from '../lib/docs'
+import { pages, REPO } from '../lib/pages'
+
+export function getStaticPaths() {
+  return pages.map((page) => ({ params: { path: page.path }, props: page }))
+}
+
+const { file, description } = Astro.props
+const { title, html, sections } = await loadDoc(file)
+---
+
+<Base title={`${title} | openChef`} description={description}>
+  <div class="wrap doc">
+    <nav class="contents" aria-label="On this page">
+      <ul>
+        {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+      </ul>
+    </nav>
+    <article class="prose">
+      <Fragment set:html={html} />
+      <p class="prose__source"><a href={`${REPO}/blob/main/${file}`}>This page on GitHub</a></p>
+    </article>
+  </div>
+</Base>
+
+<script>
+  for (const code of document.querySelectorAll('.prose pre > code')) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'copy'
+    button.textContent = 'Copy'
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '')
+        button.textContent = 'Copied'
+      } catch {
+        button.textContent = 'Copy failed'
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000)
+    })
+    const box = document.createElement('div')
+    box.className = 'code'
+    code.parentElement!.replaceWith(box)
+    box.append(code.parentElement!, button)
+  }
+</script>
