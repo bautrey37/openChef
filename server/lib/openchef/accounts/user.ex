@@ -4,6 +4,8 @@ defmodule OpenChef.Accounts.User do
 
   schema "users" do
     field :email, :string
+    field :first_signed_in_at, :utc_datetime
+    field :last_signed_in_at, :utc_datetime
     belongs_to :household, OpenChef.Accounts.Household
 
     timestamps(type: :utc_datetime)

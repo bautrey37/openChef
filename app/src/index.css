@@ -363,6 +363,78 @@ textarea::placeholder {
   text-decoration-thickness: 2px;
 }
 
+.settings-email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Login */
+
+.code-input {
+  padding-inline: 0;
+  text-align: center;
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+}
+
+.login-email {
+  overflow-wrap: anywhere;
+}
+
+.login-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: -6px -12px -8px;
+}
+
+.login-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.login-title + .hint {
+  margin-top: 6px;
+}
+
+.login-switch {
+  align-self: flex-start;
+  margin: -4px -12px -10px;
+}
+
+.address-field {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 16px;
+  color: var(--muted);
+}
+
+.address-field:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.address-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 1px;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  color: var(--text);
+}
+
+.login-back,
+.login-loading {
+  align-self: center;
+}
+
 /* Pantry */
 
 .pantry-text {

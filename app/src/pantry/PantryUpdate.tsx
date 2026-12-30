@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { ApiError, type Connection, type PantryProposal, isUnauthorized, proposePantry } from '../api'
 import { SendIcon } from '../cook/icons'
+import { dailyLimitMessage } from '../dailyLimit'
 import { MicButton } from '../dictation/MicButton'
 import { useDictation } from '../dictation/useDictation'
 import { type PantryChange, type PantryEdits, pantryEdits } from './text'
@@ -32,6 +33,8 @@ function proposalErrorMessage(error: unknown) {
       return "Pantry updates aren't set up yet: the server needs an Anthropic API key."
     case 'refused':
       return 'Claude declined that. Try saying it another way.'
+    case 'daily_limit':
+      return dailyLimitMessage()
     case 'unavailable':
       return "Couldn't reach Claude. Try again in a moment."
     case 'incomplete':

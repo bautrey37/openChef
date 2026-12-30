@@ -1,4 +1,6 @@
 defmodule OpenChef.AccountsFixtures do
+  import Ecto.Query
+
   alias OpenChef.Accounts
   alias OpenChef.Accounts.Scope
 
@@ -17,7 +19,14 @@ defmodule OpenChef.AccountsFixtures do
 
   def age_token(token, days) do
     {:ok, query} = OpenChef.Accounts.UserToken.by_api_token_query(token)
-    inserted_at = DateTime.add(DateTime.utc_now(:second), -days, :day)
-    OpenChef.Repo.update_all(query, set: [inserted_at: inserted_at])
+
+    query
+    |> update([t],
+      set: [
+        inserted_at: datetime_add(t.inserted_at, ^(-days), "day"),
+        expires_at: datetime_add(t.expires_at, ^(-days), "day")
+      ]
+    )
+    |> OpenChef.Repo.update_all([])
   end
 end

@@ -12,8 +12,8 @@ defmodule OpenChef.Application do
       OpenChef.Repo,
       {DNSCluster, query: Application.get_env(:openchef, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: OpenChef.PubSub},
-      # Start a worker by calling: OpenChef.Worker.start_link(arg)
-      # {OpenChef.Worker, arg},
+      {Task.Supervisor, name: OpenChef.TaskSupervisor},
+      OpenChef.RateLimiter,
       # Start to serve requests, typically the last entry
       OpenChefWeb.Endpoint
     ]

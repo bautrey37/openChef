@@ -5,6 +5,7 @@ defmodule OpenChef.Pantries.Proposal do
 
   import Ecto.Changeset
 
+  alias OpenChef.Accounts.Scope
   alias OpenChef.AI
   alias OpenChef.Pantries.Pantry
 
@@ -38,10 +39,11 @@ defmodule OpenChef.Pantries.Proposal do
     properties: %{reply: %{type: "string"}, text: %{type: "string"}}
   }
 
-  @spec propose(map()) :: {:ok, map()} | {:error, Ecto.Changeset.t()} | {:error, AI.error()}
-  def propose(params) do
+  @spec propose(%Scope{}, map()) ::
+          {:ok, map()} | {:error, Ecto.Changeset.t()} | {:error, AI.error()}
+  def propose(%Scope{} = scope, params) do
     with {:ok, request} <- validate(params),
-         {:ok, proposal} <- AI.generate_object(@system, prompt(request), @schema) do
+         {:ok, proposal} <- AI.generate_object(scope, @system, prompt(request), @schema) do
       {:ok, %{text: proposal["text"], reply: String.trim(proposal["reply"])}}
     end
   end

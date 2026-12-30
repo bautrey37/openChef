@@ -45,6 +45,8 @@ config :openchef, OpenChefWeb.Endpoint,
 # at the `config/runtime.exs`.
 config :openchef, OpenChef.Mailer, adapter: Swoosh.Adapters.Local
 
+config :openchef, email_login: false, mail_from: "openChef <login@localhost>"
+
 # Configure Elixir's Logger
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
@@ -56,6 +58,8 @@ config :openchef, OpenChef.AI,
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+
+config :phoenix, :filter_parameters, ["password", "code", "email"]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

@@ -8,7 +8,7 @@ The 0.x releases are for early users and collaborators: the repo is public, but 
 
 - **The pantry has to be painless.** If keeping it current takes manual work, it goes stale and stops being useful. Plain text is the default, with no amounts or expiry dates to keep up. Structured features such as barcodes stay optional.
 - **Safety lives in code.** Allergies are blocked by the server, not only asked of the AI.
-- **Your server, your data.** It runs at home and is reached over Tailscale; nothing is open to the internet.
+- **Your server, your data.** Self-hosting comes first: the server runs at home and is reached over Tailscale, with nothing open to the internet. A hosted server is a choice for people who can't run one, never a requirement.
 
 ## Releases up to 1.0
 
@@ -41,7 +41,7 @@ A theme gets a version number and a milestone when it becomes next. 1.0 does not
 
 ## Future
 
-- **Hosted openChef,** for people who can't self-host or don't pay for an AI service themselves. Every recipe is a paid AI call, so the hosted version has a paid plan to cover it. Self-hosting with your own AI key stays free, and the hosted server's code stays public under AGPL-3.0.
+- **Hosted openChef,** for people who can't self-host or don't pay for an AI service themselves. It starts as an invite-only server for testers. Every recipe is a paid AI call, so the hosted version has a paid plan to cover it. Self-hosting with your own AI key stays free, and the hosted server's code stays public under AGPL-3.0.
 - Apps on Google Play and the App Store
 
 ## Not planned

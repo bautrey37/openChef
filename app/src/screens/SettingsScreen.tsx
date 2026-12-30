@@ -15,6 +15,7 @@ import { AboutRow, AboutScreen } from './AboutScreen'
 
 type Props = {
   connection: Connection
+  email: string | null
   shown: boolean
   onUnauthorized: () => void
   onUnits: (units: Units) => void
@@ -51,7 +52,7 @@ function saveErrorMessage(error: unknown) {
   return "Not saved. Can't reach the server, so the change was undone."
 }
 
-export function SettingsScreen({ connection, shown, onUnauthorized, onUnits, onLogout }: Props) {
+export function SettingsScreen({ connection, email, shown, onUnauthorized, onUnits, onLogout }: Props) {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -224,7 +225,7 @@ export function SettingsScreen({ connection, shown, onUnauthorized, onUnits, onL
           <section className="settings-section settings-account" aria-labelledby="account">
             <h2 id="account">Account</h2>
             <div className="settings-row">
-              <span className="muted">Logged in with Tailscale</span>
+              <span className="muted settings-email">{email ?? 'Logged in with Tailscale'}</span>
               <button type="button" className="button" onClick={onLogout}>
                 Log out
               </button>

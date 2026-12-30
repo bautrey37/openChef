@@ -10,6 +10,7 @@ Write the name as openChef in prose and UI, even at the start of a sentence. Cod
 - `app/`: React 19 + Vite, TypeScript; `app/android/` is the Capacitor Android project.
 - `compose.dev.yaml`: dev Postgres on `127.0.0.1:5433`.
 - `compose.yaml`, `server/Dockerfile` and `tailscale/serve.json`: the self-hosted server, its Postgres and a Tailscale container that serves it over HTTPS, as project `openchef-prod` so it never shares containers or volumes with the dev stack. `compose.yaml` pulls the published image, and `--build` builds it from the repo root, because it includes `app/`.
+- `compose.hosted.yaml`: a public server with email sign-in behind Cloudflare Tunnel, as project `openchef-hosted`. Running one: `docs/hosting.md`. The Android app's hosted address is in `app/src/hosted.ts`.
 - `.github/workflows/ci.yml`: server checks, app checks and a debug APK artifact. On `main` it also pushes the server image, for amd64 and arm64, to `ghcr.io/bautrey37/openchef-server` as `latest` and the commit SHA.
 - `.github/workflows/release.yml`: run by hand for each release; builds a signed APK, publishes it as release `v<version>` and tags the commit's server image `<version>`. Signing, secrets and the `CHANGELOG.md` entry: `docs/releasing.md`.
 - `.github/workflows/security.yml`: daily; bumps the packages `mix hex.audit` or `pnpm audit` flags, runs the checks, then pushes the fix to `main` and starts CI.

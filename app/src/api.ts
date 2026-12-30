@@ -1,5 +1,6 @@
 export type Connection = { server: string; token: string }
-export type TokenResponse = { token: string; expires_at: string }
+export type SignInMethod = 'email' | 'tailscale'
+export type TokenResponse = { token: string; expires_at: string; email?: string }
 export type Pantry = { text: string; updated_at: string | null }
 export type PantryProposal = { text: string; reply: string }
 export type Equipment = 'oven' | 'stovetop' | 'microwave' | 'blender' | 'slow_cooker' | 'air_fryer'
@@ -47,7 +48,13 @@ export type TurnRequest = {
   history: { role: 'user' | 'assistant'; text: string }[]
   recipe: Recipe | null
 }
-export type AiProblem = 'not_configured' | 'unavailable' | 'refused' | 'incomplete' | 'invalid_output'
+export type AiProblem =
+  | 'not_configured'
+  | 'unavailable'
+  | 'refused'
+  | 'incomplete'
+  | 'invalid_output'
+  | 'daily_limit'
 
 export class ApiError extends Error {
   readonly status: number
@@ -59,6 +66,12 @@ export class ApiError extends Error {
     this.status = status
     this.fieldErrors = fieldErrors
     this.aiProblem = aiProblem
+  }
+}
+
+export class NoServerError extends Error {
+  constructor() {
+    super('No openChef server at this address')
   }
 }
 
@@ -85,8 +98,34 @@ async function request<T>(server: string, path: string, options: RequestOptions 
   return (response.status === 204 ? undefined : await response.json()) as T
 }
 
-export const login = (server: string) =>
-  request<TokenResponse>(server, '/session/tailscale', { method: 'POST' })
+const isStatus = (error: unknown, ...statuses: number[]) =>
+  error instanceof ApiError && statuses.includes(error.status)
+
+export async function signInMethod(server: string): Promise<SignInMethod> {
+  try {
+    const answer = await request<{ method?: unknown } | null>(server, '/session/method')
+    if (answer?.method === 'email' || answer?.method === 'tailscale') return answer.method
+  } catch (error) {
+    // Servers older than email sign-in don't have this route.
+    if (isStatus(error, 404)) return 'tailscale'
+    if (!(error instanceof SyntaxError)) throw error
+  }
+  throw new NoServerError()
+}
+
+export async function login(server: string) {
+  try {
+    return await request<TokenResponse>(server, '/session/tailscale', { method: 'POST' })
+  } catch (error) {
+    throw isStatus(error, 404, 405) ? new NoServerError() : error
+  }
+}
+
+export const requestCode = (server: string, email: string) =>
+  request<object>(server, '/session/code', { method: 'POST', body: { email } })
+
+export const loginWithCode = (server: string, email: string, code: string) =>
+  request<TokenResponse>(server, '/session/email', { method: 'POST', body: { email, code } })
 
 export const refresh = ({ server, token }: Connection) =>
   request<TokenResponse>(server, '/session/refresh', { method: 'POST', token })
@@ -112,5 +151,4 @@ export const saveSettings = ({ server, token }: Connection, changes: SettingsCha
 export const takeTurn = ({ server, token }: Connection, turn: TurnRequest) =>
   request<Turn>(server, '/cook/turns', { method: 'POST', token, body: turn })
 
-export const isUnauthorized = (error: unknown) =>
-  error instanceof ApiError && error.status === 401
+export const isUnauthorized = (error: unknown) => isStatus(error, 401)
