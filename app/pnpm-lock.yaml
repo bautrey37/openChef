@@ -189,17 +189,17 @@ importers:
         specifier: ^8.0.1
         version: 8.0.1
       '@capacitor/android':
-        specifier: ^9.2.0
-        version: 9.2.0(@capacitor/core@9.2.0)
+        specifier: ^9.2.1
+        version: 9.2.1(@capacitor/core@9.2.1)
       '@capacitor/app':
-        specifier: ^9.0.2
-        version: 9.0.2(@capacitor/core@9.2.0)
+        specifier: ^9.0.3
+        version: 9.0.3(@capacitor/core@9.2.1)
       '@capacitor/core':
-        specifier: ^9.2.0
-        version: 9.2.0
+        specifier: ^9.2.1
+        version: 9.2.1
       '@capgo/capacitor-speech-recognition':
         specifier: ^9.0.0
-        version: 9.0.0(@capacitor/core@9.2.0)
+        version: 9.0.0(@capacitor/core@9.2.1)
       '@fontsource/figtree':
         specifier: ^5.3.1
         version: 5.3.1
@@ -214,8 +214,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@capacitor/cli':
-        specifier: ^9.2.0
-        version: 9.2.0
+        specifier: ^9.2.1
+        version: 9.2.1
       '@testing-library/jest-dom':
         specifier: ^8.0.0
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.1.0)(vite@8.4.2(@types/node@26.6.12)))
@@ -282,8 +282,8 @@ packages:
     peerDependencies:
       '@capacitor/core': ^8.6.0
 
-  '@capacitor/android@9.2.0':
-    resolution: {integrity: sha512-vhBUIK8FPp2fMJdCUMoaEKw6Rc775360Jvyn8rUaY8HlB+sEdToPu1WHThWjivF4Xne7MkQigsMoQU+cZD+53w==}
+  '@capacitor/android@9.2.1':
+    resolution: {integrity: sha512-6U/jg0N04i8FUIYlUOOp6020K4jQm5d57Vv+cq45bdNlMtQ9EbtXBJ2Jt3N+FKMnujU85z1zvo5OReLCApoXmQ==}
     peerDependencies:
       '@capacitor/core': ^9.2.0
 
@@ -292,21 +292,21 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor/app@9.0.2':
-    resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
+  '@capacitor/app@9.0.3':
+    resolution: {integrity: sha512-Ln9rf8k3gjJFNeSy7jReeytLGnZFM6OGvnl5Vh2UMV6o9pg/8ypHz6/yO5Mo6gfFpAZNhpgT5V+d0YthzJLW8w==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/cli@9.2.0':
-    resolution: {integrity: sha512-/TOfn66hinspi23kd/7+aVCDsW2R/SJ/J4Dm+sdhLPHx7GFEYePxwf3/BWsDHmIYlKNPbbke7AaZiQDaV5uzag==}
+  '@capacitor/cli@9.2.1':
+    resolution: {integrity: sha512-A/8/TcO5Syp3YIwsAat1/dpyokXT15We46xcNvgSaiEQzAFdkwh/kMIRAIsn2NfKUyDYlXcG+jjyOpKBJQI5hw==}
     engines: {node: '>=24.0.0'}
     hasBin: true
 
   '@capacitor/core@8.6.3':
     resolution: {integrity: sha512-WJ/DM2OTriEED5sI4jUyJU0NL3QJ/YenS2+SepW/nghMA5ixFJhm8NqGWdqDYYg+eRtJkjD8PcXtIxy4zTP0PA==}
 
-  '@capacitor/core@9.2.0':
-    resolution: {integrity: sha512-9vQsUqeDrHHhfZPcqbgcg2X/0QEy3rzIlt6UxL2ozgSnET3ELJBDxJedMl9bHyfeCrOnEmdYBLDyuGPgEVUiWA==}
+  '@capacitor/core@9.2.1':
+    resolution: {integrity: sha512-yckk7ImcP0zO3Ic9bK1SMx32YN8l86Hkfd69a5jBYtwPjfjjsEWrk37vukJLw/15jrUyKkbSvEZ5IHxbXPO8+w==}
 
   '@capacitor/ios@8.6.3':
     resolution: {integrity: sha512-6J51zrE2pjH5SuQJ7n8WfffDGKeK1N504cydhxiuY5R0gfndyIajnhmhPlyA6BYKXObVC3ylwXPBdwFiInGvTA==}
@@ -370,8 +370,8 @@ packages:
     resolution: {integrity: sha512-3cKScz9Jx2/Pr9ijj1OzGlBDfcmx7OMVBt4+P1uRR0SSW4cm1/y3Mo4OY3lfkuaYifMNBW8Wz6lQHbs1bihr7A==}
     engines: {node: '>=16.0.0'}
 
-  '@isaacs/nonrecursive-glob-match@1.1.14':
-    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
+  '@isaacs/nonrecursive-glob-match@1.1.13':
+    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -1221,8 +1221,8 @@ packages:
     resolution: {integrity: sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==}
     engines: {node: '>=4'}
 
-  minimatch@11.0.30:
-    resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
+  minimatch@11.0.28:
+    resolution: {integrity: sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==}
     engines: {node: 20 || >=22}
 
   minipass@7.1.3:
@@ -1442,8 +1442,8 @@ packages:
     resolution: {integrity: sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ==}
     engines: {node: '>=8'}
 
-  tar@8.2.3:
-    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
+  tar@8.2.2:
+    resolution: {integrity: sha512-SD0n5qq4mQyn/g6I2TpxzUPzMiCquZOH2E6dRmJ/E9PfV6XFz9Al2lKnGjFIBEVG69k8xnkBCmw+RmD1y7M90w==}
     engines: {node: '>=22'}
 
   through2@4.0.2:
@@ -1709,19 +1709,19 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.6.3
 
-  '@capacitor/android@9.2.0(@capacitor/core@9.2.0)':
+  '@capacitor/android@9.2.1(@capacitor/core@9.2.1)':
     dependencies:
-      '@capacitor/core': 9.2.0
+      '@capacitor/core': 9.2.1
 
   '@capacitor/app@8.1.2(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
 
-  '@capacitor/app@9.0.2(@capacitor/core@9.2.0)':
+  '@capacitor/app@9.0.3(@capacitor/core@9.2.1)':
     dependencies:
-      '@capacitor/core': 9.2.0
+      '@capacitor/core': 9.2.1
 
-  '@capacitor/cli@9.2.0':
+  '@capacitor/cli@9.2.1':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8
       '@ionic/utils-subprocess': 3.0.1
@@ -1738,7 +1738,7 @@ snapshots:
       prompts: 2.4.2
       rimraf: 6.1.4
       semver: 7.8.6
-      tar: 8.2.3
+      tar: 8.2.2
       tslib: 2.9.1
       xcode: 4.0.0
       xml2js: 0.6.2
@@ -1749,7 +1749,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/core@9.2.0':
+  '@capacitor/core@9.2.1':
     dependencies:
       tslib: 2.9.1
 
@@ -1761,9 +1761,9 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.6.3
 
-  '@capgo/capacitor-speech-recognition@9.0.0(@capacitor/core@9.2.0)':
+  '@capgo/capacitor-speech-recognition@9.0.0(@capacitor/core@9.2.1)':
     dependencies:
-      '@capacitor/core': 9.2.0
+      '@capacitor/core': 9.2.1
 
   '@exodus/bytes@1.16.0': {}
 
@@ -1847,7 +1847,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@isaacs/nonrecursive-glob-match@1.1.14': {}
+  '@isaacs/nonrecursive-glob-match@1.1.13': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 
@@ -2287,7 +2287,7 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.30
+      minimatch: 11.0.28
       minipass: 7.1.3
       path-scurry: 3.0.3
 
@@ -2420,9 +2420,9 @@ snapshots:
 
   min-indent@1.0.1: {}
 
-  minimatch@11.0.30:
+  minimatch@11.0.28:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.14
+      '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
   minipass@7.1.3: {}
@@ -2670,7 +2670,7 @@ snapshots:
     dependencies:
       min-indent: 1.0.1
 
-  tar@8.2.3: {}
+  tar@8.2.2: {}
 
   through2@4.0.2:
     dependencies:
